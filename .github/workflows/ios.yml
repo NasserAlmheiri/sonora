@@ -1,9 +1,8 @@
 # Builds Sonora for the iOS Simulator, runs it there and keeps what it drew and logged.
 name: ios
 
+# Started by hand: a run a push starts waits in the queue for a Mac far longer than one asked for.
 on:
-  push:
-    branches: [ios-check]
   workflow_dispatch:
 
 env:

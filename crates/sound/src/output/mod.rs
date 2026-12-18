@@ -33,6 +33,8 @@ mod output_hog;
 #[cfg(target_os = "linux")]
 mod output_host;
 mod output_rate;
+#[cfg(target_os = "ios")]
+mod output_session;
 #[cfg(windows)]
 mod output_wasapi;
 
@@ -1821,6 +1823,10 @@ fn host() -> cpal::Host {
         }
         APARTMENT.with(|_| {});
     }
+    // Every cpal call goes through here first, so the session is set up before a device is asked
+    // for its format.
+    #[cfg(target_os = "ios")]
+    output_session::activate();
     cpal::default_host()
 }
 

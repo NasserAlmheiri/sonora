@@ -77,6 +77,10 @@ pub fn claim(
     sender: UnboundedSender<Vec<String>>,
     commands: UnboundedSender<Asked>,
 ) -> Instance {
+    // iOS never starts a second copy of an app and has no command line to hand anything over.
+    if cfg!(target_os = "ios") {
+        return Instance::First(SocketOwner { file: None });
+    }
     let name = match name() {
         Ok(name) => name,
         Err(error) => {
