@@ -1,0 +1,40 @@
+# Throwaway: answers which crates compile for iPhone. Lives on the ios-check branch only.
+name: ios check
+
+on:
+  push:
+    branches: [ios-check]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: cargo check (aarch64-apple-ios)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # One crate at a time, so a crate that fails does not hide the ones that pass.
+      - name: check each crate
+        run: |
+          failed=""
+          for crate in logic music sound engine lyrics lyric-sources scrobble artwork storage \
+            widevine spotifyapis soloist spotify youtube apple tidal deezer soundcloud subsonic \
+            jellyfin plex local; do
+            echo "::group::$crate"
+            if cargo check --locked --keep-going --target aarch64-apple-ios --package "$crate"; then
+              echo "| $crate | ok |" >> rows
+            else
+              echo "| $crate | FAILED |" >> rows
+              failed="$failed $crate"
+            fi
+            echo "::endgroup::"
+          done
+          { echo "| crate | iPhone |"; echo "|---|---|"; cat rows; } >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
