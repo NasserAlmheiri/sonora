@@ -30,3 +30,6 @@ ytmusic.workspace = true
 
 [lints]
 workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+rquickjs = { workspace = true, features = ["bindgen"] }

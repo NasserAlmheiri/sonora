@@ -1,5 +1,7 @@
 #[cfg(any(target_os = "macos", windows))]
 mod native;
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
+mod none;
 #[cfg(target_os = "linux")]
 mod sni;
 
@@ -16,6 +18,8 @@ use tokio::sync::mpsc::{self, UnboundedReceiver};
 
 #[cfg(any(target_os = "macos", windows))]
 use native::Icon;
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
+use none::Icon;
 #[cfg(target_os = "linux")]
 use sni::Icon;
 

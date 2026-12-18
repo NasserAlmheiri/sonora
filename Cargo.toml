@@ -75,8 +75,8 @@ fastrand = "2.5"
 futures = "0.3"
 gethostname = "1.1"
 fluent-bundle = "0.16"
-gpui = { git = "https://github.com/sonorahq/gpui", rev = "db57a0a9606b454484316940813be1b80ab10b35" }
-gpui_platform = { git = "https://github.com/sonorahq/gpui", rev = "db57a0a9606b454484316940813be1b80ab10b35", features = [
+gpui = { git = "https://github.com/NasserAlmheiri/gpui", rev = "e3388aa362fb4c750a953d3c743509906acf8923" }
+gpui_platform = { git = "https://github.com/NasserAlmheiri/gpui", rev = "e3388aa362fb4c750a953d3c743509906acf8923", features = [
     "font-kit",
     "wayland",
     "x11",
@@ -243,6 +243,8 @@ unicode-bidi = "0.3"
 unicode-normalization = "0.1"
 unicode-segmentation = "1.13"
 ytmusic = { git = "https://github.com/sonorahq/ytmusic-rs", rev = "f625709" }
+# Named only so iOS can ask for bindings generated at build time: rquickjs ships none for it.
+rquickjs = "0.12"
 
 percent-encoding = "2.3"
 prost = "0.14"

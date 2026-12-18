@@ -1,0 +1,71 @@
+# Builds Sonora for the iOS Simulator, runs it there and keeps what it drew and logged.
+name: ios
+
+on:
+  push:
+    branches: [ios-check]
+  workflow_dispatch:
+
+env:
+  IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+  TARGET: aarch64-apple-ios-sim
+
+jobs:
+  simulator:
+    name: build and run in the simulator
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add "$TARGET"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+
+      - name: build
+        run: cargo build --locked --package sonora --target "$TARGET"
+
+      - name: bundle
+        run: |
+          app=out/Sonora.app
+          mkdir -p "$app"
+          cp "target/$TARGET/debug/sonora" "$app/sonora"
+          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="sonora"))')
+          sed "s/SONORA_VERSION/$version/" packaging/ios/Info.plist > "$app/Info.plist"
+          codesign --force --sign - "$app"
+
+      - name: run in the simulator
+        run: |
+          mkdir -p shots
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [d for runtime, found in sorted(devices.items()) if "iOS" in runtime for d in found if d["name"].startswith("iPhone")]
+          print(phones[-1]["udid"])')
+          xcrun simctl list devices available | grep "$udid" || true
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" out/Sonora.app
+          SIMCTL_CHILD_RUST_BACKTRACE=1 xcrun simctl launch --console-pty "$udid" org.sonorahq.sonora > shots/console.log 2>&1 &
+          for second in 10 25 45; do
+            sleep $(( second - ${last:-0} )); last=$second
+            xcrun simctl io "$udid" screenshot "shots/at-${second}s.png" || true
+          done
+          xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "sonora"' > shots/system.log 2>&1 || true
+          data=$(xcrun simctl get_app_container "$udid" org.sonorahq.sonora data 2>/dev/null || true)
+          [ -n "$data" ] && find "$data" -name '*.log' -exec cp {} shots/ \; || true
+          cp ~/Library/Logs/DiagnosticReports/sonora* shots/ 2>/dev/null || true
+          echo "--- console"; tail -n 80 shots/console.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulator
+          path: |
+            shots
+            out
