@@ -15,7 +15,15 @@ tap() {
     sleep "${3:-3}"
 }
 
-sleep 12
+# A simulator that has only just booted can take minutes to start its first app, so wait for
+# Sonora's first line of output before looking at it.
+waited=0
+while [ ! -s "$out/console.log" ] && [ "$waited" -lt 420 ]; do
+    sleep 5
+    waited=$((waited + 5))
+done
+echo "sonora spoke after ${waited}s"
+sleep 15
 shot welcome
 # "Continue offline", which stands a fixed distance above the foot of the window.
 tap 196 731 6

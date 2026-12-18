@@ -152,10 +152,22 @@ objc2-avf-audio = { version = "0.3", default-features = false, features = [
     "AVAudioSession",
     "AVAudioSessionTypes",
 ] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "block2",
+    "objc2-core-foundation",
+    "UIApplication",
+    "UIResponder",
+    "UIScene",
+    "UIView",
+    "UIViewController",
+    "UIWindow",
+    "UIWindowScene",
+] }
+# AppKit is asked for where it exists, by the macOS dependency that needs the view.
 objc2-web-kit = { version = "0.3", default-features = false, features = [
     "std",
     "block2",
-    "objc2-app-kit",
     "objc2-core-foundation",
     "WKHTTPCookieStore",
     "WKNavigation",

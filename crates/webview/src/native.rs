@@ -9,7 +9,10 @@ use crate::Cookie;
 /// its own toolkit's units.
 pub(crate) const WIDTH: i32 = 520;
 pub(crate) const HEIGHT: i32 = 720;
+/// A sheet on iOS is as big as the screen lets it be, so only a window has a least size.
+#[cfg(not(target_os = "ios"))]
 pub(crate) const MIN_WIDTH: i32 = 400;
+#[cfg(not(target_os = "ios"))]
 pub(crate) const MIN_HEIGHT: i32 = 500;
 
 /// The state of one cookie round trip.
