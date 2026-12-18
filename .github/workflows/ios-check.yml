@@ -26,7 +26,8 @@ jobs:
           failed=""
           for crate in logic music sound engine lyrics lyric-sources scrobble artwork storage \
             widevine spotifyapis soloist spotify youtube apple tidal deezer soundcloud subsonic \
-            jellyfin plex local; do
+            jellyfin plex local \
+            i18n icons ui router input webview state views sonora; do
             echo "::group::$crate"
             if cargo check --locked --keep-going --target aarch64-apple-ios --package "$crate"; then
               echo "| $crate | ok |" >> rows
