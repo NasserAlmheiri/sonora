@@ -76,13 +76,12 @@ jobs:
           sed "s/SONORA_VERSION/$version/" packaging/ios/Info.plist > "$app/Info.plist"
           codesign --force --sign - "$app"
 
-      # idb taps and swipes in the simulator, which simctl cannot.
-      - name: install idb
+      # AXe taps and swipes in the simulator, which simctl cannot.
+      - name: install axe
         run: |
-          brew install facebook/fb-idb/idb-companion || true
-          python3 -m venv idb-venv
-          idb-venv/bin/pip install --quiet fb-idb || true
-          echo "$PWD/idb-venv/bin" >> "$GITHUB_PATH"
+          brew tap cameroncooke/axe || true
+          brew install axe || true
+          axe --version || true
 
       - name: run in the simulator
         run: |

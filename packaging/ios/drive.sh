@@ -11,7 +11,7 @@ shot() {
 }
 
 tap() {
-    idb ui tap --udid "$udid" "$1" "$2" >/dev/null 2>&1 || echo "tap $1 $2 failed"
+    axe tap -x "$1" -y "$2" --udid "$udid" >/dev/null 2>&1 || echo "tap $1 $2 failed"
     sleep "${3:-3}"
 }
 
@@ -26,5 +26,5 @@ echo "sonora spoke after ${waited}s"
 sleep 15
 shot welcome
 # "Continue offline", which stands a fixed distance above the foot of the window.
-tap 196 731 6
+tap 201 755 8
 shot offline
