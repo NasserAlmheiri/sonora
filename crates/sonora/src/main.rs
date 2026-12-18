@@ -10,6 +10,8 @@ mod dock;
 #[cfg(target_os = "macos")]
 mod gestures;
 mod http;
+#[cfg(target_os = "ios")]
+mod ios;
 mod logging;
 mod memory;
 mod single;
@@ -215,6 +217,8 @@ fn main() -> ExitCode {
                 .update(cx, |settings, cx| settings.set_system_theme(reported, cx));
         }
         ui::Theme::init(look, &overrides, cx);
+        #[cfg(target_os = "ios")]
+        ios::install(cx);
         ui::set_artwork_variants(thumbnail_at, cx);
 
         let lingers = tray::install(show_window, toggle_window, cx);
