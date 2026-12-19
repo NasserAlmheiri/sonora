@@ -4,18 +4,21 @@ tap 201 253
 wait 3000
 tap 201 501
 wait 12000
-# Sidebar, then Search
+# Sidebar, then each library page in turn
 tap 27 18
 wait 2000
-tap 70 96
-wait 3000
-shot search
-tap 27 18
-wait 2000
-shot search-page
-tap 201 70
-wait 2500
-shot search-focused
-type daft punk
-wait 7000
-shot search-results
+tap 70 204
+wait 4000
+shot songs
+tap 70 239
+wait 4000
+shot albums
+tap 70 275
+wait 4000
+shot artists
+tap 70 310
+wait 4000
+shot playlists
+tap 70 131
+wait 4000
+shot recents
