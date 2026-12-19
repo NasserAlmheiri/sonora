@@ -1649,6 +1649,8 @@ impl Render for Root {
             div()
                 .absolute()
                 .inset_0()
+                // The workspace it holds starts below what the system keeps of the head.
+                .top(head)
                 .when(dissolving, |this| {
                     this.opacity(stacked(1. - zooming, theme.background.a))
                 })
@@ -1886,6 +1888,7 @@ impl Render for Root {
                         .left_0()
                         .right_0()
                         .bottom(PlayerBar::foot(window))
+                        .pt(head)
                         .child(self.login.clone()),
                 )
             })
