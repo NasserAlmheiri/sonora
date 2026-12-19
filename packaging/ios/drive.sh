@@ -46,6 +46,11 @@ while read -r verb a b c d; do
     swipe) axe_ swipe --start-x "$a" --start-y "$b" --end-x "$c" --end-y "$d" --duration 0.4 ;;
     drag) axe_ drag --start-x "$a" --start-y "$b" --end-x "$c" --end-y "$d" --duration 1.5 ;;
     type) axe_ type "$a $b $c $d" ;;
+    # Anything else AXe can do, with its answer shown, for finding out what a runner accepts.
+    raw)
+        # shellcheck disable=SC2086
+        perl -e 'alarm 30; exec @ARGV' axe $a $b $c $d --udid "$udid" 2>&1 | tail -n 12
+        ;;
     *) echo "unknown step: $verb" ;;
     esac
     echo "$verb $a $b $c $d"
