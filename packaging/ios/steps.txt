@@ -1,31 +1,33 @@
-# The pocket bar, arranging it with a plain finger drag, and the status bar under a theme.
+# The full player awake and asleep over the spectrum, then the bar at home and its settings.
 tap 201 253
 wait 3000
 tap 201 501
 wait 8000
-shot pocket-bar
+tap 201 400
+wait 600
+tap 166 654
+wait 2000
+tap 201 400
+wait 800
+shot player-awake
+wait 9000
+shot player-asleep
+tap 201 400
+wait 800
+tap 369 754
+wait 3000
+shot home-bar
 tap 376 18
 wait 2000
 tap 265 157
 wait 4000
 tap 150 78
 wait 1500
-type custom
+type island
 wait 3000
 tap 150 123
 wait 3000
-tap 370 238
-wait 3000
-shot customize
-swipe 141 314 250 750 1500
-wait 2500
-shot dropped-in-bar
-swipe 141 314 330 18 1500
-wait 2500
-shot dropped-in-title
-tap 304 130
-wait 3000
-shot done
-tap 120 750
-wait 4000
-shot player-open
+shot bar-settings
+swipe 201 500 201 300 600
+wait 2000
+shot bar-settings-2

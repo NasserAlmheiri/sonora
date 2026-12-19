@@ -488,6 +488,22 @@ impl PlayerBar {
             })
     }
 
+    /// Stands `pill`, the island's pill, in the bar's whole height with the clear space around
+    /// it. The wrapper answers no pointer, so the page shows and scrolls around the pill.
+    fn afloat(pill: Stateful<Div>, window: &Window, cx: &App) -> Stateful<Div> {
+        div()
+            .id("player-island")
+            .flex()
+            .w_full()
+            .h(Self::height(window, cx))
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .px(Self::clear(cx))
+            .pb(Self::foot(window))
+            .child(pill)
+    }
+
     fn menu_at(&mut self, position: Point<Pixels>, _: &mut Window, cx: &mut Context<Self>) {
         self.open_playing_menu(position, cx);
     }
@@ -740,7 +756,11 @@ impl PlayerBar {
             PlayerBarIsland::Fits => true,
         };
         let room = window.viewport_size().width - Self::clear(cx) * 2.;
-        wanted && !Self::stacked(window, layout) && room >= Self::island_least(layout, window, cx)
+        // The pocket row is one row at any width, so it floats wherever an island is wanted.
+        wanted
+            && (Self::pocket(window, cx)
+                || (!Self::stacked(window, layout)
+                    && room >= Self::island_least(layout, window, cx)))
     }
 
     /// How far below its place in a full-height bar the fullscreen button sits, which is where
@@ -784,12 +804,16 @@ impl PlayerBar {
         }
     }
 
-    /// Whether the bar is the pocket row a phone or a tablet shows under a page at this width:
-    /// the cover, the title and artist, the slots' tools, play and next in one row that opens
-    /// the fullscreen player when tapped. That player has the seek bar, the volume and the
-    /// rest of the transport, a tap away, and a wider window has room for the whole bar.
+    /// Whether the bar is the pocket row, which is how a phone or a tablet draws the two low
+    /// layouts in a window too narrow for their one row: the cover, the title and artist, the
+    /// slots' tools, play and next, in a row that opens the fullscreen player when tapped.
+    /// That player has the seek bar, the volume and the rest of the transport. The other
+    /// layouts stack into two rows there, as they do in a narrow window on a desktop.
     pub(crate) fn pocket(window: &Window, cx: &App) -> bool {
-        HANDHELD && Self::stacked(window, Self::layout(cx))
+        let layout = Self::layout(cx);
+        HANDHELD
+            && matches!(layout, PlayerBarLayout::Compact | PlayerBarLayout::Minimal)
+            && Self::stacked(window, layout)
     }
 
     /// How tall the workspace's own bar stands along the window's foot: the pocket row where
@@ -1219,7 +1243,6 @@ impl Render for PlayerBar {
             ))
         });
         if pocket {
-            let foot = Self::foot(window);
             let base = Self::surface(
                 div()
                     .id("player-bar")
@@ -1231,14 +1254,25 @@ impl Render for PlayerBar {
             .occlude()
             .flex()
             .w_full()
-            .h(Self::foot_height(window, cx))
-            .flex_none()
-            .px_5()
-            .pb(foot);
-            return self
-                .pocket_row(base, window, cx)
-                .relative()
-                .when_some(context_menu, |this, menu| this.child(menu));
+            .flex_none();
+            let base = match floating {
+                true => {
+                    let pill = ui::snapped(Self::slim_height(cx), window);
+                    base.h(pill)
+                        .px(ui::snapped(Self::island_lead(pill, cx), window))
+                }
+                false => base
+                    .h(Self::foot_height(window, cx))
+                    .px_5()
+                    .pb(Self::foot(window)),
+            };
+            let row = self.pocket_row(base, window, cx);
+            return match floating {
+                true => Self::afloat(row, window, cx),
+                false => row,
+            }
+            .relative()
+            .when_some(context_menu, |this, menu| this.child(menu));
         }
         let buttons = self.items(Slot::Player, window, cx);
 
@@ -1444,20 +1478,8 @@ impl Render for PlayerBar {
                 Self::lay_out(base, parts, row, slim, window, cx)
             }
         };
-        // The island's wrapper takes the whole bar's height and answers no pointer, so the page
-        // shows and scrolls around the pill that floats in it.
         let content = match floating {
-            true => div()
-                .id("player-island")
-                .flex()
-                .w_full()
-                .h(Self::height(window, cx))
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .px(clear)
-                .pb(Self::foot(window))
-                .child(content),
+            true => Self::afloat(content, window, cx),
             false => content,
         };
 
