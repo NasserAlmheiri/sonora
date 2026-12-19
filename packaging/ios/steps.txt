@@ -1,31 +1,16 @@
-# The window starts 62 points below the top of the screen, so a point here is that much less
-# than where it shows in a screenshot.
+# Landscape on a phone, in the fullscreen player the tones open.
 tap 201 253
 wait 3000
 tap 201 501
-wait 10000
-tap 376 18
-wait 2000
-tap 265 157
+wait 8000
+turn landscape
 wait 4000
-# Playback tab: a switch, the sleep timer's slider, then a quality tile one page down
-tap 220 121
-wait 3000
-tap 366 275
-wait 1500
-swipe 252 483 330 483 700
-wait 1500
-shot switch-and-slider
-swipe 201 620 201 180 900
-wait 2500
-tap 106 203
-wait 1500
-shot quality-low
-# A result of settings search leads to its row
-tap 150 78
-wait 1500
-type layout
-wait 3000
-tap 150 123
-wait 3000
-shot search-result-opened
+tap 300 150
+wait 200
+shot landscape-awake
+wait 5000
+tap 300 150
+wait 200
+tap 300 150
+wait 200
+shot landscape-awake-again
