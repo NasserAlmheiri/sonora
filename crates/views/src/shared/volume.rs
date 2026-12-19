@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use gpui::accesskit::Role;
 use gpui::prelude::*;
 use gpui::{
@@ -20,6 +22,8 @@ pub(crate) const VOLUME_BUBBLE_LIFT: Pixels = px(18.);
 const ZONE: f32 = 14.;
 /// The space between the button and the panel over it.
 const GAP: f32 = 2.;
+/// How long after the slider rises a touch on the button still counts as the one that raised it.
+const JUST_RAISED: Duration = Duration::from_millis(700);
 
 /// What a view keeps for a volume button whose slider rises over it while the pointer is on
 /// the button, the slider or the space between them.
@@ -29,6 +33,8 @@ pub(crate) struct RisingVolume {
     over_panel: bool,
     /// Whether the slider is being dragged, which keeps it up wherever the pointer goes.
     pub(crate) held: bool,
+    /// When the pointer last came onto the button with the slider down, which raised it.
+    raised: Option<Instant>,
     slider: ScrubberState,
 }
 
@@ -39,6 +45,7 @@ impl RisingVolume {
             over_zone: false,
             over_panel: false,
             held: false,
+            raised: None,
             slider: ScrubberState::new(id),
         }
     }
@@ -46,6 +53,12 @@ impl RisingVolume {
     /// Whether the slider is up.
     pub(crate) fn open(&self) -> bool {
         self.parked() || self.held
+    }
+
+    /// Whether the slider rose only just now. A finger has no hover of its own, so the touch
+    /// that raises the slider is the same one that presses the button under it.
+    fn just_raised(&self) -> bool {
+        self.raised.is_some_and(|at| at.elapsed() < JUST_RAISED)
     }
 
     /// Whether the pointer rests on any part of the control.
@@ -164,7 +177,11 @@ pub(crate) fn rising_volume<V: VolumeHost>(
             div()
                 .id("volume-hover")
                 .on_hover(cx.listener(|this: &mut V, hovering: &bool, _, cx| {
-                    this.volume().over_button = *hovering;
+                    let volume = this.volume();
+                    if *hovering && !volume.open() {
+                        volume.raised = Some(Instant::now());
+                    }
+                    volume.over_button = *hovering;
                     cx.notify();
                 }))
                 .child(
@@ -256,7 +273,12 @@ fn mute_button<V: VolumeHost>(level: f32, cx: &mut Context<V>) -> Button {
         .small()
         .icon(volume_icon(level))
         .snapping()
-        .on_click(cx.listener(|this: &mut V, _, _, cx| {
+        .on_click(cx.listener(|this: &mut V, _, window, cx| {
+            // A tap that raised the slider was reaching for the slider, not for silence. The
+            // next one, on a slider already up, mutes as a click does.
+            if window.last_input_was_touch() && this.volume().just_raised() {
+                return;
+            }
             this.playback()
                 .update(cx, |playback, cx| playback.toggle_muted(cx));
         }))

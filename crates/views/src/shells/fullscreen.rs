@@ -1782,6 +1782,13 @@ impl Render for FullscreenView {
             (bottom(self.root_bounds.get()) - bottom(self.meta_bounds.get()) - theme.metrics.inset)
                 .max(px(VISUALIZER_MIN));
         let root_bounds = self.root_bounds.clone();
+        // Below `Room::Wide` the bar along the foot is two rows of controls tall, which would
+        // cover most of a spectrum drawn behind it. There the spectrum stands on the bar, in
+        // the clear, and needs no band to blur it under the controls.
+        let visualizer_foot = match narrow {
+            true => PlayerBar::strip_height(window, cx),
+            false => Pixels::ZERO,
+        };
         // The visualizer and its veil sit flush with the window's bottom corners.
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         let corner = crate::chrome::window_radius(self.settings.read(cx), cx, window);
@@ -1815,7 +1822,7 @@ impl Render for FullscreenView {
                 .absolute()
                 .left_0()
                 .right_0()
-                .bottom_0()
+                .bottom(visualizer_foot)
                 .h(visualizer_max);
             // A spectrum whose look changed is drawn along with the player this frame, and
             // otherwise replays or, as its levels move, draws alone.
@@ -1824,7 +1831,7 @@ impl Render for FullscreenView {
                     .absolute()
                     .left_0()
                     .right_0()
-                    .bottom_0()
+                    .bottom(visualizer_foot)
                     .h(visualizer_max)
                     .child(self.spectrum.clone())
                     .into_any_element(),
@@ -1840,10 +1847,10 @@ impl Render for FullscreenView {
         // painted before it, so the bars stop reading through the transport while the title
         // and the artist line keep their own edges. The band fades with the controls, so a
         // hidden set takes it along, and with the spectrum, so it lasts for as long as bars
-        // still show under the controls. Below `Room::Wide` the bar keeps its cover and title in
-        // place while the controls sleep, so there the band stays under them.
+        // still show under the controls. Below `Room::Wide` the spectrum stands on the bar
+        // instead of behind it, so there is nothing under the controls to blur.
         let veiled = match narrow {
-            true => 1.,
+            true => 0.,
             false => 1. - hide,
         };
         if visualizer_presence > 0. && veiled > 0. && shared::effects() {

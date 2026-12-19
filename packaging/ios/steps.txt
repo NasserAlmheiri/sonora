@@ -8,25 +8,17 @@ tap 376 18
 wait 2000
 tap 265 157
 wait 4000
-# Appearance tab, two pages down, Customize panels
+# Appearance tab, two pages down to the Interface group
 tap 148 121
 wait 3000
 swipe 201 620 201 180 900
 wait 2500
 swipe 201 620 201 180 900
 wait 2500
-tap 201 447
+# The typeface picker
+tap 345 238
 wait 4000
-shot customize
-# Hold the Settings tile and drag it into the player bar's first slot
-drag 135 309 196 754 1400
-wait 2500
-shot dragged-into-bar
-# Hold the Equalizer tile and drag it into the title bar's middle slot
-drag 267 309 222 18 1400
-wait 2500
-shot dragged-into-title
-# Done
-tap 298 124
-wait 3000
-shot done
+shot font-picker
+type jet
+wait 4000
+shot font-typed
