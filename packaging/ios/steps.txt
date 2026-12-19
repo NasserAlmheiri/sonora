@@ -1,7 +1,7 @@
 # The window under the status bar: the player, a pull that leaves the page behind still, the centred and compact bars.
 tap 201 315
 wait 3000
-tap 201 563
+tap 201 594
 wait 9000
 tap 201 482
 wait 600
