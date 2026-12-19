@@ -1,16 +1,40 @@
 # The window starts 62 points below the top of the screen, so a point here is that much less
 # than where it shows in a screenshot.
-shot welcome
 tap 201 253
 wait 3000
-# "Use Guest mode"
+# "Use Guest mode". The tones opened at launch are playing in the fullscreen player by then.
 tap 201 501
-wait 10000
-shot home
-# Account button, then Settings
-tap 376 18
+wait 8000
+tap 201 400
+wait 1000
+# Queue tab
+tap 236 654
+wait 3000
+shot queue
+# One tap picks a row
+tap 150 311
+wait 1500
+shot picked
+# Hold "second", then drag it below "third"
+drag 150 259 150 340 900
+wait 2500
+shot reordered
+# Reset
+tap 267 52
 wait 2000
-shot account
-tap 265 157
+shot reset
+# A long press opens the row's menu
+hold 150 311
+wait 2000
+shot row-menu
+tap 201 560
+wait 1500
+shot menu-closed
+# A double tap plays "second"
+double 150 259
 wait 4000
-shot settings
+shot played-second
+# Clear
+tap 321 52
+wait 2000
+shot cleared
