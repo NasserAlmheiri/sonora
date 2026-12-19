@@ -499,7 +499,11 @@ impl FullscreenView {
             || self.over_seek.is_some()
             || self.over_volume.is_some()
             || self.scrollbar_held(cx);
-        (self.inside && parked)
+        // A finger rests on nothing: what it touched last stays hovered until the next touch,
+        // which would hold the controls up for good.
+        // ponytail: a tablet with a mouse rests like a desktop, ask the window for its last
+        // input once that matters.
+        (self.inside && parked && !crate::chrome::HANDHELD)
             || self.volume.held
             || self.pending.is_some()
             || self.context_menu.is_some()
@@ -1642,6 +1646,12 @@ impl Render for FullscreenView {
         // does, since the cover is what its narrow player is opened to look at. A narrow window
         // on a desktop leaves the title to the bar along the bottom.
         let under = !narrow || crate::chrome::HANDHELD;
+        // A phone on its side is too low to stand the title under a cover worth looking at, so
+        // there the title stands beside the cover and the pair is centred over the controls.
+        let lying = crate::chrome::HANDHELD
+            && !narrow
+            && self.panel.is_none()
+            && viewport.height < viewport.width / 2.;
         self.watch(window, cx);
         // The zone along the bottom is gone from `Room::Wide` up and never says the pointer left.
         if !narrow {
@@ -1691,7 +1701,7 @@ impl Render for FullscreenView {
         let rem = window.rem_size();
         let line = |step: Text| phi().to_pixels(theme.text(step).into(), rem).round();
         // Where the title lives in the bar along the bottom instead, it takes no room here.
-        let meta = match under {
+        let meta = match under && !lying {
             true => line(Text::Title) + rem * META_GAP + line(Text::Body),
             false => Pixels::ZERO,
         };
@@ -2003,7 +2013,7 @@ impl Render for FullscreenView {
                 let column = staged.then(|| {
                     div()
                         .flex()
-                        .flex_col()
+                        .when(!lying, |this| this.flex_col())
                         .items_center()
                         .justify_center()
                         .gap_5()
@@ -2019,14 +2029,27 @@ impl Render for FullscreenView {
                         // instead, an empty line under the cover only marks where the
                         // visualizer stops.
                         .map(|this| match under {
-                            true => this.child(lifted(
-                                Flight::new("fullscreen-meta", self.meta(hide, lift, cx))
-                                    .unscaled()
-                                    .follows(self.switch.is_some()),
-                                // The column's own layer would clip the line while it
-                                // is still outside the column's new bounds.
-                                self.on_show,
-                            )),
+                            true => {
+                                // Beside the cover the lines keep their place as it grows.
+                                let lift = match lying {
+                                    true => Pixels::ZERO,
+                                    false => lift,
+                                };
+                                let meta = lifted(
+                                    Flight::new("fullscreen-meta", self.meta(hide, lift, cx))
+                                        .unscaled()
+                                        .follows(self.switch.is_some()),
+                                    // The column's own layer would clip the line while it
+                                    // is still outside the column's new bounds.
+                                    self.on_show,
+                                );
+                                match lying {
+                                    true => this.child(
+                                        div().flex_none().w(viewport.width / 3.).child(meta),
+                                    ),
+                                    false => this.child(meta),
+                                }
+                            }
                             false => this.child({
                                 let meta_bounds = self.meta_bounds.clone();
                                 div().relative().w_full().child(

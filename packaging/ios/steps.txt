@@ -1,4 +1,4 @@
-# The title under the cover upright, then the player turned on its side and back.
+# The title under the cover upright, the controls resting after a touch, then the player on its side.
 tap 201 253
 wait 3000
 tap 201 501
@@ -11,10 +11,8 @@ shot upright-awake
 wait 7000
 shot upright-asleep
 turn landscape
-wait 1500
-shot landscape-1500
 wait 3000
-shot landscape-4500
+shot landscape-asleep
 tap 400 150
 wait 800
 shot landscape-awake
@@ -22,12 +20,7 @@ turn portrait
 wait 3000
 shot upright-again
 turn landscape
-wait 3000
-shot landscape-again
-turn portrait
-wait 2500
-turn landscape
 wait 800
 shot landscape-quick
-wait 4000
-shot landscape-quick-settled
+wait 6000
+shot landscape-settled
