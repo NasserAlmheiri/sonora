@@ -1,17 +1,35 @@
-# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
-# pixels to the point.
-tap 410 379
+# The window starts 62 points below the top of the screen, so a point here is that much less
+# than where it shows in a screenshot.
+tap 201 253
 wait 3000
-tap 422 678
-wait 12000
-# Search in the sidebar
-tap 70 104
-wait 3000
-shot search
-type daft punk
-wait 6000
-shot search-typed
-# Account menu
-tap 760 25
-wait 2000
-shot account-menu
+# "Use Guest mode". The tones opened at launch are playing in the fullscreen player by then.
+tap 201 501
+wait 8000
+tap 201 400
+wait 600
+# Artwork tab, where the visualizer stands on the bar
+tap 166 654
+wait 2500
+shot visualizer
+tap 201 400
+wait 600
+# The first tap on volume raises its slider, the second mutes
+tap 327 754
+wait 1500
+shot volume-raised
+tap 327 754
+wait 1500
+shot volume-muted
+tap 327 754
+wait 1000
+tap 201 300
+wait 1000
+turn landscape
+wait 4000
+shot landscape-player
+tap 300 150
+wait 1000
+shot landscape-awake
+turn portrait
+wait 4000
+shot portrait-again
