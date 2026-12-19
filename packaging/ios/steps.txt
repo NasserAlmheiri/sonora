@@ -1,0 +1,5 @@
+shot welcome
+# "Continue offline"
+tap 201 755
+wait 6
+shot offline
