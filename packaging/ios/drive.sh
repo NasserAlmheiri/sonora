@@ -11,7 +11,9 @@ shot() {
 }
 
 tap() {
-    axe tap -x "$1" -y "$2" --udid "$udid" >/dev/null 2>&1 || echo "tap $1 $2 failed"
+    # macOS has no `timeout`, and a tap that hangs must not hold the run.
+    perl -e 'alarm 20; exec @ARGV' axe tap -x "$1" -y "$2" --udid "$udid" 2>&1 | tail -n 3 ||
+        echo "tap $1 $2 failed"
     sleep "${3:-3}"
 }
 
