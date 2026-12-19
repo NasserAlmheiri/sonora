@@ -11,6 +11,9 @@ on:
       app:
         description: the run whose simulator build drive installs
         default: ""
+      device:
+        description: what the simulated device's name ends with, such as Pro, or contains, such as iPad
+        default: Pro
 
 env:
   IPHONEOS_DEPLOYMENT_TARGET: "16.0"
@@ -116,10 +119,12 @@ jobs:
           udid=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          phones = [d for runtime, found in sorted(devices.items()) if "iOS" in runtime for d in found if d["name"].startswith("iPhone")]
-          # A phone with a notch and a home indicator, so the safe area is exercised.
-          notched = [d for d in phones if d["name"].endswith(" Pro")]
-          print((notched or phones)[-1]["udid"])')
+          found = [d for runtime, listed in sorted(devices.items()) if "iOS" in runtime for d in listed]
+          wanted = sys.argv[1]
+          # A phone with a notch and a home indicator by default, so the safe area is exercised.
+          named = [d for d in found if d["name"].endswith(" " + wanted)] or [d for d in found if wanted in d["name"]]
+          phones = [d for d in found if d["name"].startswith("iPhone")]
+          print((named or phones)[-1]["udid"])' "${{ inputs.device }}")
           xcrun simctl list devices available | grep "$udid" || true
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
