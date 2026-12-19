@@ -5,17 +5,18 @@ wait 3000
 # "Use Guest mode"
 tap 201 501
 wait 12000
-# The sidebar's toggle
-tap 27 18
-wait 2500
-shot sidebar
-swipe 150 600 150 250 900
-wait 2000
-shot sidebar-scrolled
-tap 27 18
-wait 2000
-shot sidebar-closed
-# The account button
+# Account button, then Settings
 tap 376 18
+wait 2000
+tap 265 157
+wait 4000
+shot settings
+swipe 201 620 201 220 900
 wait 2500
-shot account
+shot settings-2
+swipe 201 620 201 220 900
+wait 2500
+shot settings-3
+swipe 201 620 201 220 900
+wait 2500
+shot settings-4
