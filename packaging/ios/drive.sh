@@ -29,7 +29,7 @@ while :; do
     while [ "$seen" -lt "${shots:-0}" ]; do
         seen=$((seen + 1))
         name=$(grep -a '^script: shot ' "$log" | sed -n "${seen}p" | tr -d '\r' | cut -d' ' -f3)
-        xcrun simctl io "$udid" screenshot "$out/$(printf '%02d' "$seen")-$name.png" >/dev/null 2>&1 || true
+        xcrun simctl io "$udid" screenshot "$out/$(printf "%02d" "$seen")-$name.png" 2>&1 | tail -n 1
     done
     grep -a -q '^script: done' "$log" 2>/dev/null && break
     [ "$said" -eq 0 ] && [ "$quiet" -ge 300 ] && echo "the script never started" && break
