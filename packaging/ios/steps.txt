@@ -1,14 +1,13 @@
 shot welcome
-raw doctor
-raw swipe --help
-raw drag --help
-raw swipe --start-x 201 --start-y 755 --end-x 201 --end-y 761 --duration 0.2
+raw tap -x 201 -y 755 --verbose
+raw displays
+raw swipe --start-x 201 --start-y 600 --end-x 201 --end-y 350 --duration 0.4 --verbose
+wait 4
+shot after-long-swipe
+raw tap -x 201 -y 755 --input-mode selected --verbose
 wait 5
-shot after-swipe-6pt
-raw drag --start-x 201 --start-y 755 --end-x 201 --end-y 758 --duration 0.2
+shot after-selected-tap
+raw swipe --start-x 201 --start-y 755 --end-x 201 --end-y 760 --input-mode selected --verbose
 wait 5
-shot after-drag-3pt
-raw draw --help
-raw batch --help
-raw touch --help
-raw tap --help
+shot after-selected-swipe
+raw describe-ui
