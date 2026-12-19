@@ -17,14 +17,12 @@ impl SettingsView {
     /// menus behave. How things look is on the Appearance tab.
     pub(super) fn general_groups(&self) -> Vec<Group> {
         vec![
-            Group::new("settings-group-startup").rows([
-                Slot::LaunchAtLogin,
-                Slot::Startup,
-                Slot::Provider,
-                Slot::Language,
-            ]),
+            Group::new("settings-group-startup")
+                .rows(login_slots())
+                .rows([Slot::Startup, Slot::Provider, Slot::Language]),
             Group::new("settings-group-window")
-                .rows([Slot::Tray, Slot::TrayIcon, Slot::NowPlayingOnFileOpen])
+                .rows(tray_slots())
+                .rows([Slot::NowPlayingOnFileOpen])
                 .rows(taskbar_slots()),
             Group::new("settings-group-context-menus").rows([Slot::AdaptiveMenu]),
         ]
@@ -268,6 +266,26 @@ impl SettingsView {
             })),
         )
         .into_any_element()
+    }
+}
+
+/// Whether Sonora runs on a phone or a tablet, where the system starts and stops apps itself
+/// and there is no tray to sit in.
+const HANDHELD: bool = cfg!(any(target_os = "ios", target_os = "android"));
+
+/// The row about starting with the session, which a desktop has and a phone does not.
+fn login_slots() -> Vec<Slot> {
+    match HANDHELD {
+        true => Vec::new(),
+        false => vec![Slot::LaunchAtLogin],
+    }
+}
+
+/// The rows about the tray, left off where there is none.
+fn tray_slots() -> Vec<Slot> {
+    match HANDHELD {
+        true => Vec::new(),
+        false => vec![Slot::Tray, Slot::TrayIcon],
     }
 }
 

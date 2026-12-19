@@ -37,6 +37,11 @@
 	<!-- A Jellyfin, Plex or Subsonic server usually lives on the home network. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Sonora connects to music servers on your network.</string>
+	<!-- Sonora's own folder shows in the Files app, so music can be dropped into it. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
