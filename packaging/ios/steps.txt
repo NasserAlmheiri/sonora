@@ -4,17 +4,22 @@ tap 201 253
 wait 3000
 tap 201 501
 wait 10000
-tap 376 18
-wait 2000
-tap 265 157
+tap 201 400
+wait 1000
+# Artwork tab
+tap 166 654
 wait 4000
-# Music folders
-tap 201 328
+shot artwork
 wait 3000
-shot music-folders
-# Radio stations, from the same list
-tap 60 18
+shot artwork-later
+tap 201 400
+wait 800
+# Lyrics tab, then queue tab
+tap 201 654
 wait 2500
-tap 201 380
-wait 3000
-shot radio-stations
+shot lyrics
+tap 201 400
+wait 800
+tap 236 654
+wait 2500
+shot queue
