@@ -1043,7 +1043,9 @@ impl FullscreenView {
                     jam::stamp("strip-adder", &added, side, theme.background, window)
                 }));
         let cover = PlayerBar::tuck(cover, side, room, window);
-        let details = PlayerBar::shows_track(window)
+        // Where the title stands under the cover, the bar leaves it out while the cover shows.
+        let titled = !(crate::chrome::HANDHELD && self.panel.is_none());
+        let details = (titled && PlayerBar::shows_track(window))
             .then(|| track_details(track, &self.playback, false, Self::menu_at, cx));
         let sound = match PlayerBar::volume(window, cx) {
             Volume::Slider(width) => dozing(
@@ -1636,6 +1638,10 @@ impl Render for FullscreenView {
         let room = Room::of(viewport.width);
         let narrow = !room.fits(Room::Wide);
         let split = !narrow && self.panel.is_some();
+        // A phone or a tablet held upright stands the title under the cover as a wide window
+        // does, since the cover is what its narrow player is opened to look at. A narrow window
+        // on a desktop leaves the title to the bar along the bottom.
+        let under = !narrow || crate::chrome::HANDHELD;
         self.watch(window, cx);
         // The zone along the bottom is gone from `Room::Wide` up and never says the pointer left.
         if !narrow {
@@ -1684,10 +1690,10 @@ impl Render for FullscreenView {
         // the column centres what it cannot fit and the top edge is what goes.
         let rem = window.rem_size();
         let line = |step: Text| phi().to_pixels(theme.text(step).into(), rem).round();
-        // Below `Room::Wide` the title lives in the bar along the bottom instead.
-        let meta = match narrow {
-            true => Pixels::ZERO,
-            false => line(Text::Title) + rem * META_GAP + line(Text::Body),
+        // Where the title lives in the bar along the bottom instead, it takes no room here.
+        let meta = match under {
+            true => line(Text::Title) + rem * META_GAP + line(Text::Body),
+            false => Pixels::ZERO,
         };
         // The controls fill the split column, so beside no panel they stop at the column's width
         // too and a panel coming or going never stretches them while they fly.
@@ -2009,11 +2015,11 @@ impl Render for FullscreenView {
                         .when(!split, |this| this.entering(switching))
                         .child(self.artwork(side, raster_side, presented_side, narrow, cx))
                         // The title and artist travel with the cover when a panel
-                        // comes or goes. Below `Room::Wide` the bar along the bottom carries
-                        // them, and an empty line under the cover only marks where the
+                        // comes or goes. Where the bar along the bottom carries them
+                        // instead, an empty line under the cover only marks where the
                         // visualizer stops.
-                        .map(|this| match narrow {
-                            false => this.child(lifted(
+                        .map(|this| match under {
+                            true => this.child(lifted(
                                 Flight::new("fullscreen-meta", self.meta(hide, lift, cx))
                                     .unscaled()
                                     .follows(self.switch.is_some()),
@@ -2021,7 +2027,7 @@ impl Render for FullscreenView {
                                 // is still outside the column's new bounds.
                                 self.on_show,
                             )),
-                            true => this.child({
+                            false => this.child({
                                 let meta_bounds = self.meta_bounds.clone();
                                 div().relative().w_full().child(
                                     canvas(

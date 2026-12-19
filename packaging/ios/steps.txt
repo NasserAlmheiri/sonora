@@ -1,44 +1,33 @@
-# The player waking over the spectrum, then the low layouts and the island on a phone.
+# The title under the cover upright, then the player turned on its side and back.
 tap 201 253
 wait 3000
 tap 201 501
 wait 9000
-shot before-tap
-tap 201 300
-wait 300
-shot woken-300
-wait 1200
-shot woken-1500
-wait 1500
-shot woken-3000
-wait 4000
-shot rested
 tap 201 420
 wait 600
 tap 166 654
-wait 600
-shot cover-tab
-tap 369 754
-wait 3000
-tap 376 18
-wait 2000
-tap 265 157
-wait 4000
-tap 150 78
 wait 1500
-type island
+shot upright-awake
+wait 7000
+shot upright-asleep
+turn landscape
+wait 1500
+shot landscape-1500
 wait 3000
-tap 150 123
+shot landscape-4500
+tap 400 150
+wait 800
+shot landscape-awake
+turn portrait
 wait 3000
-tap 295 157
+shot upright-again
+turn landscape
+wait 3000
+shot landscape-again
+turn portrait
 wait 2500
-shot minimal
-tap 338 241
-wait 2500
-shot minimal-island
-tap 60 18
-wait 3000
-shot island-over-page
-tap 120 745
-wait 2000
-shot island-opens-player
+turn landscape
+wait 800
+shot landscape-quick
+wait 4000
+shot landscape-quick-settled
