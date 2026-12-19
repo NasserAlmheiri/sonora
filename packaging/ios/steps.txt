@@ -1,11 +1,23 @@
-# The player awake over the spectrum, then the low layouts and the island on a phone.
+# The player waking over the spectrum, then the low layouts and the island on a phone.
 tap 201 253
 wait 3000
 tap 201 501
-wait 8000
-tap 201 400
-wait 700
-shot player-awake
+wait 9000
+shot before-tap
+tap 201 300
+wait 300
+shot woken-300
+wait 1200
+shot woken-1500
+wait 1500
+shot woken-3000
+wait 4000
+shot rested
+tap 201 420
+wait 600
+tap 166 654
+wait 600
+shot cover-tab
 tap 369 754
 wait 3000
 tap 376 18
@@ -28,5 +40,5 @@ tap 60 18
 wait 3000
 shot island-over-page
 tap 120 745
-wait 4000
+wait 2000
 shot island-opens-player
