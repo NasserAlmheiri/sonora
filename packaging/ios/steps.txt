@@ -1,18 +1,21 @@
-# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
-# pixels to the point.
-tap 410 379
+# The window starts 62 points below the top of the screen, so a point here is that much less
+# than where it shows in a screenshot.
+tap 201 253
 wait 3000
-tap 422 678
-wait 12000
+tap 201 501
+wait 10000
+# Sidebar, then Search
+tap 26 18
+wait 2000
 tap 70 104
 wait 3000
-# The search field, then a query
-tap 400 110
-wait 1500
+shot search-page
 type daft punk
-wait 9000
-shot typed-and-waited
-# The Search button at the field's end
-tap 780 110
+wait 1500
+key enter
 wait 8000
-shot searched
+shot search-results
+# Scroll: nothing stays lit under where the finger was
+swipe 201 500 201 250 700
+wait 2000
+shot results-scrolled
