@@ -4,6 +4,10 @@ name: ios
 # Started by hand: a run a push starts waits in the queue for a Mac far longer than one asked for.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: build runs Sonora, probe only tests the simulator tools
+        default: build
 
 env:
   IPHONEOS_DEPLOYMENT_TARGET: "16.0"
@@ -12,6 +16,7 @@ jobs:
   # An unsigned app for a real iPhone. Whoever installs it signs it with their own Apple ID.
   device:
     name: build for an iphone
+    if: inputs.what != 'probe'
     runs-on: macos-15
     timeout-minutes: 90
     env:
@@ -48,6 +53,7 @@ jobs:
 
   simulator:
     name: build and run in the simulator
+    if: inputs.what != 'probe'
     runs-on: macos-15
     timeout-minutes: 90
     env:
@@ -110,4 +116,58 @@ jobs:
         if: always()
         with:
           name: simulator
+          path: shots
+
+  # Finds out how to send a tap to a booted simulator, without building Sonora.
+  probe:
+    if: inputs.what == 'probe'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: install axe
+        run: |
+          brew tap cameroncooke/axe || true
+          brew trust cameroncooke/axe || true
+          brew install cameroncooke/axe/axe || true
+          axe --version || true
+          axe --help || true
+          axe tap --help || true
+
+      - name: probe
+        run: |
+          mkdir -p shots
+          xcodebuild -version
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [d for runtime, found in sorted(devices.items()) if "iOS" in runtime for d in found if d["name"].startswith("iPhone")]
+          notched = [d for d in phones if d["name"].endswith(" Pro")]
+          print((notched or phones)[-1]["udid"])')
+          xcrun simctl list devices available | grep "$udid" || true
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          try() { echo "--- $*"; perl -e 'alarm 25; exec @ARGV' "$@" 2>&1 | tail -n 6; echo "exit $?"; }
+          xcrun simctl launch "$udid" com.apple.Preferences || true
+          sleep 8
+          xcrun simctl io "$udid" screenshot shots/1-settings.png
+          try axe list-simulators
+          try axe describe-ui --udid "$udid"
+          try axe tap -x 200 -y 300 --udid "$udid"
+          sleep 3
+          xcrun simctl io "$udid" screenshot shots/2-after-headless-tap.png
+          echo "=== with the Simulator app open"
+          open -a Simulator --args -CurrentDeviceUDID "$udid"
+          sleep 25
+          try axe tap -x 200 -y 300 --udid "$udid"
+          sleep 3
+          xcrun simctl io "$udid" screenshot shots/3-after-app-tap.png
+          try axe touch -x 200 -y 400 --down --up --udid "$udid"
+          try axe swipe --start-x 200 --start-y 600 --end-x 200 --end-y 300 --udid "$udid"
+          sleep 3
+          xcrun simctl io "$udid" screenshot shots/4-after-swipe.png
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: probe
           path: shots
