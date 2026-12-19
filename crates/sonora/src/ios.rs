@@ -1,10 +1,11 @@
-//! What only an iOS window is asked: to stay clear of the status bar and the keyboard, to run
-//! down to the foot of the screen, and to colour what is left around it like the theme.
+//! What only an iOS window is asked: to stay clear of the keyboard, to run from the head of
+//! the screen to its foot, and to colour what is left around it like the theme.
 
 use gpui::{App, Hsla, Rgba};
 use gpui_platform_ios::StatusBarContentStyle;
 use gpui_platform_ios::ios::{
-    set_fits_safe_area, set_reaches_foot, set_status_bar_style, set_surround_color,
+    set_fits_safe_area, set_reaches_foot, set_reaches_head, set_status_bar_style,
+    set_surround_color,
 };
 use ui::{ActiveTheme as _, Theme};
 
@@ -17,6 +18,7 @@ const BRIGHT: f32 = 0.5;
 pub fn install(cx: &mut App) {
     set_fits_safe_area(true);
     set_reaches_foot(true);
+    set_reaches_head(true);
     paint(cx);
     cx.observe_global::<Theme>(paint).detach();
     cx.observe_global::<ui::Head>(paint).detach();

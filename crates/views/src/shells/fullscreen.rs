@@ -10,7 +10,7 @@ use gpui::{
     MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollEvent, ScrollSource, SharedString,
     SpringConfig, SpringState, Stateful, StyleRefinement, Task, TextRun, TextShadow, TouchPhase,
 };
-use gpui::{Div, Window, anchored, canvas, div, linear_color_stop, linear_gradient, phi, px, rems};
+use gpui::{Div, Window, anchored, canvas, div, phi, px, rems};
 use i18n::t;
 use input::{
     ToggleFullscreen, ToggleLyrics, ToggleQueue, ToggleWindowFullscreen, WORKSPACE_CONTEXT,
@@ -58,9 +58,8 @@ const PULL: f32 = 110.;
 /// The grip along the player's top on a handheld, which says it can be pulled down.
 const GRIP_WIDTH: f32 = 36.;
 const GRIP_HEIGHT: f32 = 5.;
-/// How far down the player the page colour fades out from the top on a handheld, in title bar
-/// heights.
-const HEAD_FADE: f32 = 2.;
+/// How far down the player a pull over lyrics or a queue may start, in title bar heights.
+const GRIP_ZONE: f32 = 2.;
 /// How low a handheld's window is for its width, as a share of it, before the title stands
 /// beside the cover instead of under it: a phone on its side, but no tablet.
 const LYING: f32 = 0.6;
@@ -502,7 +501,7 @@ impl FullscreenView {
         if !crate::chrome::HANDHELD || event.source != ScrollSource::Touch {
             return;
         }
-        let head = cx.theme().metrics.title_bar * HEAD_FADE;
+        let head = crate::chrome::head(window) + cx.theme().metrics.title_bar * GRIP_ZONE;
         if self.panel.is_some() && event.position.y > head {
             return;
         }
@@ -517,6 +516,8 @@ impl FullscreenView {
         self.pulled = (self.pulled + moved).max(Pixels::ZERO);
         if self.pulled >= px(PULL) {
             self.pulled = Pixels::ZERO;
+            // The rest of the pan would scroll the page the player leaves for.
+            window.stop_scroll_coast();
             window.dispatch_action(Box::new(ToggleFullscreen), cx);
         }
     }
@@ -1093,8 +1094,11 @@ impl FullscreenView {
         let cover = PlayerBar::tuck(cover, side, room, window);
         // Where the title stands under the cover, the bar leaves it out while the cover shows.
         let titled = !(crate::chrome::HANDHELD && self.panel.is_none());
-        let details = (titled && PlayerBar::shows_track(window))
-            .then(|| track_details(track, &self.playback, false, Self::menu_at, cx));
+        let centred = PlayerBar::centres_title(window, cx);
+        let details = (titled && PlayerBar::shows_track(window)).then(|| {
+            track_details(track, &self.playback, centred, Self::menu_at, cx)
+                .when(centred, |this| this.flex_1().min_w_0())
+        });
         let sound = match PlayerBar::volume(window, cx) {
             Volume::Slider(width) => dozing(
                 volume_slider(
@@ -1773,7 +1777,11 @@ impl Render for FullscreenView {
             (true, true) => PlayerBar::strip_height(window, cx),
             (true, false) => PlayerBar::strip_height(window, cx) + pill + px(PILL_LIFT * 2.),
         };
-        let stack = theme.metrics.title_bar + rem * (COLUMN_GAP * 2.) + foot + meta;
+        let stack = crate::chrome::head(window)
+            + theme.metrics.title_bar
+            + rem * (COLUMN_GAP * 2.)
+            + foot
+            + meta;
         // The dock reserves the cap it clamps itself to while fading, and nothing at all once
         // it is hidden, which is the whole difference between the awake and the resting fit.
         let dock = match (narrow, split) {
@@ -2062,57 +2070,47 @@ impl Render for FullscreenView {
                         .child(self.aside.clone()),
                 )
             })
-            // A phone paints the strip under its status bar itself, in the page colour, so the
-            // art behind the player fades into that colour rather than ending in an edge.
             .when(crate::chrome::HANDHELD, |this| {
-                this.child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .right_0()
-                        .h(theme.metrics.title_bar * HEAD_FADE)
-                        .bg(linear_gradient(
-                            180.,
-                            linear_color_stop(theme.background, 0.),
-                            linear_color_stop(theme.background.opacity(0.), 1.),
-                        )),
-                )
-                // The grip a finger pulls the player down by, and the listener that hears the
-                // pull before a list under the finger takes the pan for itself.
-                .child(
-                    div()
-                        .absolute()
-                        .top(theme.metrics.pad)
-                        .left_0()
-                        .right_0()
-                        .flex()
-                        .justify_center()
-                        .opacity(1. - hide)
-                        .child(
-                            div()
-                                .w(px(GRIP_WIDTH))
-                                .h(px(GRIP_HEIGHT))
-                                .rounded_full()
-                                .bg(theme.muted_foreground),
-                        ),
-                )
-                .child({
-                    let this = cx.entity().downgrade();
-                    canvas(
-                        |_, _, _| {},
-                        move |_, _, window, _| {
-                            window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                                if phase == DispatchPhase::Capture {
-                                    this.update(cx, |this, cx| this.pull(event, window, cx))
-                                        .ok();
-                                }
-                            });
-                        },
+                this
+                    // The grip a finger pulls the player down by, and the listener that hears the
+                    // pull before a list under the finger takes the pan for itself.
+                    .child(
+                        div()
+                            .absolute()
+                            .top(theme.metrics.pad)
+                            .left_0()
+                            .right_0()
+                            .flex()
+                            .justify_center()
+                            .opacity(1. - hide)
+                            .child(
+                                div()
+                                    .w(px(GRIP_WIDTH))
+                                    .h(px(GRIP_HEIGHT))
+                                    .rounded_full()
+                                    .bg(theme.muted_foreground),
+                            ),
                     )
-                    .absolute()
-                    .size_0()
-                })
+                    .child({
+                        let this = cx.entity().downgrade();
+                        canvas(
+                            |_, _, _| {},
+                            move |_, _, window, _| {
+                                window.on_mouse_event(
+                                    move |event: &ScrollEvent, phase, window, cx| {
+                                        if phase == DispatchPhase::Capture {
+                                            this.update(cx, |this, cx| {
+                                                this.pull(event, window, cx)
+                                            })
+                                            .ok();
+                                        }
+                                    },
+                                );
+                            },
+                        )
+                        .absolute()
+                        .size_0()
+                    })
             })
             .children(behind)
             .child({

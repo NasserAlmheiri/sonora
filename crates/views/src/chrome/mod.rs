@@ -61,6 +61,12 @@ use ui::{ActiveTheme as _, Label, MIN_CONTENT, Room, Rounding, VeilEdge, VeilRam
 /// hand and is touched rather than pointed at.
 pub(crate) const HANDHELD: bool = cfg!(any(target_os = "ios", target_os = "android"));
 
+/// How much of the window's head the system keeps for itself, as a phone does for its status
+/// bar. The window's ground runs up through it, and everything else starts below.
+pub(crate) fn head(window: &gpui::Window) -> Pixels {
+    window.insets().safe_area.top.max(Pixels::ZERO)
+}
+
 /// How far what passes under a floating control blurs at the foot it floats over.
 const FOOT_BLUR: Pixels = px(6.);
 /// How far towards its ground colour what passes under a floating control fades at the foot.

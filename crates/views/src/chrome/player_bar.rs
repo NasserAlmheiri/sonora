@@ -418,13 +418,16 @@ impl PlayerBar {
                 Self::cover_room(cx),
                 window,
             ))
-            .when(room, |this| this.child(self.details(cx)))
+            .when(room, |this| {
+                this.child(self.details(Self::centres_title(window, cx), cx))
+            })
     }
 
     /// The title and artist block beside the cover.
-    fn details(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn details(&self, centred: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let shown = self.playback.read(cx).shown_track(cx);
-        track_details(shown.as_ref(), &self.playback, false, Self::menu_at, cx)
+        track_details(shown.as_ref(), &self.playback, centred, Self::menu_at, cx)
+            .when(centred, |this| this.flex_1().min_w_0())
     }
 
     /// The title over the artists as plain lines, for the pocket row, where a tap anywhere on
@@ -636,9 +639,30 @@ impl PlayerBar {
         let metrics = cx.theme().metrics;
         match layout {
             PlayerBarLayout::Classic | PlayerBarLayout::Centered => metrics.player_bar,
-            PlayerBarLayout::Compact => metrics.row + metrics.pad * 2.,
+            // A phone or a tablet stands the compact row's seek bar on a line under it, where
+            // a finger has its whole length to aim at.
+            PlayerBarLayout::Compact => {
+                Self::compact_row(cx)
+                    + match HANDHELD {
+                        true => metrics.control_small,
+                        false => Pixels::ZERO,
+                    }
+            }
             PlayerBarLayout::Minimal => Self::slim_height(cx),
         }
+    }
+
+    /// How tall the compact layout's one row of controls stands.
+    fn compact_row(cx: &App) -> Pixels {
+        let metrics = cx.theme().metrics;
+        metrics.row + metrics.pad * 2.
+    }
+
+    /// Whether the title and artist stand centred beside the cover: in the centred layout
+    /// while it is stacked, where they have a row of their own to be centred in.
+    pub(crate) fn centres_title(window: &Window, cx: &App) -> bool {
+        let layout = Self::layout(cx);
+        layout == PlayerBarLayout::Centered && Self::stacked(window, layout)
     }
 
     /// How tall a row stands that holds a thumbnail or the title and artist lines, whichever is
@@ -826,13 +850,13 @@ impl PlayerBar {
     fn foot_height(window: &Window, cx: &App) -> Pixels {
         match Self::pocket(window, cx) {
             true => {
-                let row = Self::row_height(PlayerBarLayout::Compact, cx);
-                // The compact row keeps its seek bar, on a line of its own under the row.
-                let seek = match Self::layout(cx) {
-                    PlayerBarLayout::Compact => cx.theme().metrics.control_small,
-                    _ => Pixels::ZERO,
+                // The minimal layout is the row alone, and the compact one keeps its seek bar
+                // on a line under it.
+                let height = match Self::layout(cx) {
+                    PlayerBarLayout::Compact => Self::row_height(PlayerBarLayout::Compact, cx),
+                    _ => Self::compact_row(cx),
                 };
-                ui::snapped(row + seek, window) + Self::foot(window)
+                ui::snapped(height, window) + Self::foot(window)
             }
             false => Self::strip_height(window, cx),
         }
@@ -1196,6 +1220,22 @@ impl PlayerBar {
                         .child(sound)
                         .child(corner),
                 ),
+            (false, PlayerBarLayout::Compact) if HANDHELD => base
+                .flex_col()
+                .justify_center()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_3()
+                        .w_full()
+                        .child(now_playing)
+                        .child(transport)
+                        .children(tools)
+                        .child(sound)
+                        .child(corner),
+                )
+                .child(div().w_full().child(seek)),
             (false, PlayerBarLayout::Compact) => base
                 .items_center()
                 .gap_3()

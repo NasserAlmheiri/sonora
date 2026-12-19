@@ -1459,11 +1459,13 @@ impl Render for Root {
         ui::Backed::set(backed, cx);
         // The player and the sign-in page run to the window's top on the page colour, and
         // every other shell starts with the title bar.
-        let head = match show_sign_in || matches!(self.view, RootView::Fullscreen) {
+        let grounded_head = show_sign_in || matches!(self.view, RootView::Fullscreen);
+        let top = match grounded_head {
             true => theme.background,
             false => theme.sidebar,
         };
-        ui::Head::set(head, cx);
+        ui::Head::set(top, cx);
+        let head = crate::chrome::head(window);
         let appearance = ui::backdrop(theme.blur_window, theme.transparent && !backed);
         if self.background != Some(appearance) {
             self.background = Some(appearance);
@@ -1765,6 +1767,9 @@ impl Render for Root {
             // the window's foot on it too, so the player bar draws the same at every height.
             .w(ui::snapped(viewport.width, window))
             .h(ui::snapped(viewport.height, window))
+            // What the system keeps of the window's head is left to the ground: the title bar
+            // and the shell start below it, while the layers laid under them run through it.
+            .pt(head)
             .when_some(radius, |this, radius| {
                 this.rounded(radius).overflow_hidden()
             })
@@ -1862,6 +1867,11 @@ impl Render for Root {
             )
             // The ambient background sits behind everything, title bar included.
             .when(ambient && !opening, |this| this.child(self.ambient.clone()))
+            // Over a page the system's strip takes the title bar's colour, which stands right
+            // under it. The player and the sign-in page run their own ground through it.
+            .when(head > Pixels::ZERO && !grounded_head, |this| {
+                this.child(div().absolute().top_0().left_0().right_0().h(head).bg(top))
+            })
             .children(leaving)
             .children(arriving)
             // The sign-in screen fills the whole window, under the bar.
