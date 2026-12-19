@@ -75,10 +75,10 @@ fastrand = "2.5"
 futures = "0.3"
 gethostname = "1.1"
 fluent-bundle = "0.16"
-gpui = { git = "https://github.com/NasserAlmheiri/gpui", rev = "006809ce80d256edb4134b09edaa5a0fd20ce795" }
+gpui = { git = "https://github.com/NasserAlmheiri/gpui", rev = "1844e32cb47ecba3002815a57bc3436522567422" }
 # Named only by the binary, for what an iOS window alone can be asked.
-gpui_platform_ios = { git = "https://github.com/NasserAlmheiri/gpui", rev = "006809ce80d256edb4134b09edaa5a0fd20ce795" }
-gpui_platform = { git = "https://github.com/NasserAlmheiri/gpui", rev = "006809ce80d256edb4134b09edaa5a0fd20ce795", features = [
+gpui_platform_ios = { git = "https://github.com/NasserAlmheiri/gpui", rev = "1844e32cb47ecba3002815a57bc3436522567422" }
+gpui_platform = { git = "https://github.com/NasserAlmheiri/gpui", rev = "1844e32cb47ecba3002815a57bc3436522567422", features = [
     "font-kit",
     "wayland",
     "x11",

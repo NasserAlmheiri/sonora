@@ -550,7 +550,9 @@ impl RenderOnce for Scrubber {
                     .size_full(),
             )
             .when(enabled, |this| {
+                // A finger on the track drags it at once, rather than scrolling what is behind.
                 this.cursor_pointer()
+                    .touch_drags()
                     .on_mouse_down(MouseButton::Left, down)
                     .on_drag(Grab(id.clone()), |grab, _, _, cx| cx.new(|_| grab.clone()))
                     .on_drag_move(dragged)

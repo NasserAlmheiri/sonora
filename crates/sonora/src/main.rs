@@ -643,6 +643,8 @@ fn open_window(cx: &mut App) -> gpui::Task<()> {
             x11_icon::install(window);
             window.set_rem_size(cx.theme().font_size);
             window.set_zoom(Sonora::global(cx).settings.read(cx).interface_scale(), cx);
+            // Sonora is drawn for a pointer, so on a touch screen a finger stands in for one.
+            window.set_touch_points(cfg!(target_os = "ios"));
             #[cfg(target_os = "windows")]
             set_corner_preference(
                 window,

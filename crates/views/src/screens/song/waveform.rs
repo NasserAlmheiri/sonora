@@ -584,6 +584,7 @@ impl Render for Waveform {
                             }))
                             // a press takes the fill, a drag carries it along and letting go plays the
                             // song from there, as the player's own seek bar does
+                            .touch_drags()
                             .on_mouse_down(
                                 MouseButton::Left,
                                 cx.listener(|this, event: &MouseDownEvent, _, cx| {
