@@ -61,6 +61,8 @@ pub(crate) const COVER_GAP: f32 = 0.75;
 const SEEK_KEEP: f32 = 300.;
 const SEEK_LEAST: f32 = 260.;
 const SEEK_FLOOR: f32 = 220.;
+/// The least room the compact row keeps for the cover and the title, in covers.
+const COMPACT_TITLE: f32 = 0.75;
 /// The narrowest row the compact layout draws a volume slider in.
 const COMPACT_SLIDER: f32 = 900.;
 /// The room a side of the classic bar keeps for the track's title once the volume has folded,
@@ -1197,11 +1199,17 @@ impl PlayerBar {
             (false, PlayerBarLayout::Compact) => base
                 .items_center()
                 .gap_3()
-                .child(now_playing.max_w(theme.metrics.cover * 1.6))
+                // The title keeps room to be read beside the cover, and the seek bar takes the
+                // rest of what the row has.
+                .child(
+                    now_playing
+                        .min_w(theme.metrics.cover * COMPACT_TITLE)
+                        .max_w(theme.metrics.cover * 1.6),
+                )
                 .child(transport)
                 // The compact row never floats, since the settings lay it out as classic while
                 // the bar may, so its seek bar is always the full one.
-                .child(div().flex_1().min_w(px(SEEK_FLOOR)).child(seek))
+                .child(div().flex_1().min_w_0().child(seek))
                 .children(tools)
                 .child(sound)
                 .child(corner),
