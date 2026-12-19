@@ -19,12 +19,13 @@ pub fn install(cx: &mut App) {
     set_reaches_foot(true);
     paint(cx);
     cx.observe_global::<Theme>(paint).detach();
+    cx.observe_global::<ui::Head>(paint).detach();
 }
 
-/// Paints the surround in the title bar's colour, which is what stands right under the status
-/// bar, and picks the status bar style that reads on it.
+/// Paints the surround in the colour standing along the window's top, the title bar's until the
+/// root says otherwise, and picks the status bar style that reads on it.
 fn paint(cx: &mut App) {
-    let background = cx.theme().sidebar;
+    let background = ui::Head::get(cx).unwrap_or(cx.theme().sidebar);
     set_surround_color(packed(background));
     let background = Rgba::from(background);
     let brightness = 0.2126 * background.r + 0.7152 * background.g + 0.0722 * background.b;

@@ -10,7 +10,7 @@ use gpui::{
     MouseUpEvent, Pixels, Point, Render, ScrollEvent, SharedString, SpringConfig, SpringState,
     Stateful, StyleRefinement, Task, TextRun, TextShadow,
 };
-use gpui::{Div, Window, anchored, canvas, div, phi, px, rems};
+use gpui::{Div, Window, anchored, canvas, div, linear_color_stop, linear_gradient, phi, px, rems};
 use i18n::t;
 use input::{
     ToggleFullscreen, ToggleLyrics, ToggleQueue, ToggleWindowFullscreen, WORKSPACE_CONTEXT,
@@ -53,6 +53,9 @@ const COVER_TALL_REST: f32 = 0.56;
 const COVER_WIDE_REST: f32 = 0.4;
 const COVER_TALL_TIGHT_REST: f32 = 0.72;
 const COVER_MIN: f32 = 96.;
+/// How far down the player the page colour fades out from the top on a handheld, in title bar
+/// heights.
+const HEAD_FADE: f32 = 2.;
 /// How low a handheld's window is for its width, as a share of it, before the title stands
 /// beside the cover instead of under it: a phone on its side, but no tablet.
 const LYING: f32 = 0.6;
@@ -2022,6 +2025,23 @@ impl Render for FullscreenView {
                         .h(at.size.height)
                         .opacity(left)
                         .child(self.aside.clone()),
+                )
+            })
+            // A phone paints the strip under its status bar itself, in the page colour, so the
+            // art behind the player fades into that colour rather than ending in an edge.
+            .when(crate::chrome::HANDHELD, |this| {
+                this.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .right_0()
+                        .h(theme.metrics.title_bar * HEAD_FADE)
+                        .bg(linear_gradient(
+                            180.,
+                            linear_color_stop(theme.background, 0.),
+                            linear_color_stop(theme.background.opacity(0.), 1.),
+                        )),
                 )
             })
             .children(behind)

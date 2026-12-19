@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-use gpui::{App, Global, ImageCacheError, RenderImage};
+use gpui::{App, Global, Hsla, ImageCacheError, RenderImage};
 use image::{
     AnimationDecoder, ColorType, DynamicImage, Frame, ImageDecoder, ImageFormat, Limits, RgbaImage,
     codecs::{gif::GifDecoder, webp::WebPDecoder},
@@ -37,6 +37,27 @@ impl Backed {
     pub fn set(backed: bool, cx: &mut App) {
         if !cx.has_global::<Self>() || Self::get(cx) != backed {
             cx.set_global(Self(backed));
+        }
+    }
+}
+
+/// The colour standing along the top of the window, for a platform that paints the strip above
+/// it itself to match, as a phone does under its status bar. The root keeps it current.
+#[derive(Clone, Copy)]
+pub struct Head(Hsla);
+
+impl Global for Head {}
+
+impl Head {
+    pub fn get(cx: &App) -> Option<Hsla> {
+        cx.try_global::<Self>().map(|head| head.0)
+    }
+
+    /// Records the colour, touching the global only when it changed so its observers run once
+    /// per change.
+    pub fn set(color: Hsla, cx: &mut App) {
+        if Self::get(cx) != Some(color) {
+            cx.set_global(Self(color));
         }
     }
 }

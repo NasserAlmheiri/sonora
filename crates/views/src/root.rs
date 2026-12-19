@@ -1457,6 +1457,13 @@ impl Render for Root {
         // the window is opaque to it however thin its fills are.
         let backed = self.wallpaper.follow(window, cx);
         ui::Backed::set(backed, cx);
+        // The player and the sign-in page run to the window's top on the page colour, and
+        // every other shell starts with the title bar.
+        let head = match show_sign_in || matches!(self.view, RootView::Fullscreen) {
+            true => theme.background,
+            false => theme.sidebar,
+        };
+        ui::Head::set(head, cx);
         let appearance = ui::backdrop(theme.blur_window, theme.transparent && !backed);
         if self.background != Some(appearance) {
             self.background = Some(appearance);

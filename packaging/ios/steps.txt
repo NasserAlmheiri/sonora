@@ -1,22 +1,26 @@
-# The player turned on its side and back, pictured as soon as it lands and again once it rests.
+# The strip under the status bar, on a light theme where a mismatch shows: over a page, then the player.
 tap 201 253
 wait 3000
 tap 201 501
 wait 9000
 tap 201 420
 wait 600
-tap 166 654
-wait 7000
-shot upright-asleep
-turn landscape
-wait 300
-shot landscape-landed
-wait 7000
-shot landscape-rested
-turn portrait
-wait 300
-shot upright-landed
-wait 7000
-turn landscape
-wait 7000
-shot landscape-again-rested
+tap 369 754
+wait 3000
+tap 376 18
+wait 2000
+tap 265 157
+wait 4000
+tap 148 121
+wait 3000
+tap 372 308
+wait 3000
+shot light-settings
+tap 369 754
+wait 3000
+shot light-player-cover
+tap 201 420
+wait 500
+tap 201 654
+wait 2500
+shot light-player-lyrics
