@@ -4,18 +4,40 @@ tap 201 253
 wait 3000
 tap 201 501
 wait 10000
-# Sidebar, then Search
 tap 26 18
 wait 2000
 tap 70 104
 wait 3000
-shot search-page
 type daft punk
 wait 1500
 key enter
 wait 8000
-shot search-results
-# Scroll: nothing stays lit under where the finger was
-swipe 201 500 201 250 700
+# The artist card
+tap 201 188
+wait 8000
+shot artist
+swipe 201 600 201 200 800
+wait 3000
+shot artist-down
+# Back to the results, then a song
+tap 60 18
+wait 4000
+tap 150 358
+wait 9000
+shot song-tapped
+# Sidebar pages
+tap 26 18
 wait 2000
-shot results-scrolled
+tap 70 138
+wait 4000
+shot recents
+tap 26 18
+wait 2000
+tap 70 247
+wait 4000
+shot albums
+tap 26 18
+wait 2000
+tap 70 318
+wait 4000
+shot playlists
