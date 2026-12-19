@@ -81,7 +81,8 @@ jobs:
 
       - name: build
         if: inputs.what == 'build'
-        run: cargo build --locked --package sonora --target "$TARGET"
+        # The script of touches that drives it there is compiled into this build alone.
+        run: cargo build --locked --package sonora --target "$TARGET" --features touch-script
 
       - name: bundle
         if: inputs.what == 'build'
@@ -109,14 +110,6 @@ jobs:
           chmod +x out/Sonora.app/sonora
           codesign --force --sign - out/Sonora.app
 
-      # AXe taps and swipes in the simulator, which simctl cannot.
-      - name: install axe
-        run: |
-          brew tap cameroncooke/axe || true
-          brew trust cameroncooke/axe || true
-          brew install cameroncooke/axe/axe || true
-          axe --version || true
-
       - name: run in the simulator
         run: |
           mkdir -p shots
@@ -131,8 +124,8 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" out/Sonora.app
-          SIMCTL_CHILD_RUST_BACKTRACE=1 xcrun simctl launch --console-pty "$udid" org.sonorahq.sonora > shots/console.log 2>&1 &
-          packaging/ios/drive.sh "$udid" shots packaging/ios/steps.txt
+          SIMCTL_CHILD_RUST_BACKTRACE=1 SIMCTL_CHILD_GPUI_TOUCH_SCRIPT="$PWD/packaging/ios/steps.txt" xcrun simctl launch --console-pty "$udid" org.sonorahq.sonora > shots/console.log 2>&1 &
+          packaging/ios/drive.sh "$udid" shots
           xcrun simctl spawn "$udid" log show --last 5m --style compact --predicate 'process == "sonora"' > shots/system.log 2>&1 || true
           data=$(xcrun simctl get_app_container "$udid" org.sonorahq.sonora data 2>/dev/null || true)
           [ -n "$data" ] && find "$data" -name '*.log' -exec cp {} shots/ \; || true

@@ -1,13 +1,5 @@
 shot welcome
-raw tap -x 201 -y 755 --verbose
-raw displays
-raw swipe --start-x 201 --start-y 600 --end-x 201 --end-y 350 --duration 0.4 --verbose
-wait 4
-shot after-long-swipe
-raw tap -x 201 -y 755 --input-mode selected --verbose
-wait 5
-shot after-selected-tap
-raw swipe --start-x 201 --start-y 755 --end-x 201 --end-y 760 --input-mode selected --verbose
-wait 5
-shot after-selected-swipe
-raw describe-ui
+# "Continue offline", 62 points of status bar above the window
+tap 201 693
+wait 5000
+shot offline

@@ -11,6 +11,8 @@ profiler = ["gpui/profiler"]
 hot-reload = ["gpui/hot-reload"]
 # compile the Metal shaders at launch, so a build needs no Xcode, as the Nix package on macOS does
 runtime-shaders = ["gpui_platform/runtime_shaders"]
+# drive the iOS window from a script of touches, to test it in a simulator no tool can tap
+touch-script = ["gpui_platform_ios/touch-script"]
 
 [dependencies]
 anyhow.workspace = true
