@@ -1,22 +1,13 @@
-# The full player awake and asleep over the spectrum, then the bar at home and its settings.
+# The player awake over the spectrum, then the low layouts and the island on a phone.
 tap 201 253
 wait 3000
 tap 201 501
 wait 8000
 tap 201 400
-wait 600
-tap 166 654
-wait 2000
-tap 201 400
-wait 800
+wait 700
 shot player-awake
-wait 9000
-shot player-asleep
-tap 201 400
-wait 800
 tap 369 754
 wait 3000
-shot home-bar
 tap 376 18
 wait 2000
 tap 265 157
@@ -27,7 +18,15 @@ type island
 wait 3000
 tap 150 123
 wait 3000
-shot bar-settings
-swipe 201 500 201 300 600
-wait 2000
-shot bar-settings-2
+tap 295 157
+wait 2500
+shot minimal
+tap 338 241
+wait 2500
+shot minimal-island
+tap 60 18
+wait 3000
+shot island-over-page
+tap 120 745
+wait 4000
+shot island-opens-player
