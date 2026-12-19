@@ -7,7 +7,7 @@
 //! from a [`ranged::Reach`] download of its own, started at the segment's first byte. The
 //! threads, the queue, the preload, the gapless join and the loudness gain are the engine's.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result};
@@ -22,7 +22,7 @@ use sound::decode::Decoded;
 use sound::ranged::{self, Address, Reach};
 use sound::stream::{PREROLL, Plain, Source, Stream};
 use sound::trim::{self, Trim};
-use ytmusic::{AudioStream, Locator, YtMusic};
+use ytmusic::{AudioFormat, AudioStream, Client, Locator, YtMusic};
 
 use crate::segments::Segments;
 
@@ -32,6 +32,12 @@ use crate::segments::Segments;
 const PATIENCE: Duration = Duration::from_secs(15);
 /// The attempts a fetch gets before the track is reported unavailable.
 const ATTEMPTS: u32 = 2;
+/// How long tracks go to the signed-in client first once YouTube has turned the tokenless
+/// clients away. It holds a network it distrusts to that for a while, and asking each of them
+/// again for every track costs a second or two before the same stream starts.
+const TURNED_AWAY: Duration = Duration::from_secs(10 * 60);
+/// When a track last had to fall through to the signed-in client.
+static FELL_THROUGH: Mutex<Option<Instant>> = Mutex::new(None);
 /// The level the stream host measures `loudnessDb` against, in LUFS.
 const REFERENCE_LUFS: f32 = -14.0;
 /// How far past the download a seek may land and still wait for it rather than start another
@@ -265,6 +271,31 @@ impl YouTube {
     }
 }
 
+/// The stream for `id` at no more than `ceiling`, asked the way that answered last: from the
+/// signed-in client first for [`TURNED_AWAY`] after the tokenless clients were refused, and in
+/// the library's own order otherwise and whenever that shortcut fails.
+async fn open_audio(
+    api: &Arc<YtMusic>,
+    id: &str,
+    ceiling: Option<u32>,
+) -> Result<(AudioFormat, AudioStream)> {
+    let fell_through = || FELL_THROUGH.lock().unwrap_or_else(|held| held.into_inner());
+    let turned_away = fell_through().is_some_and(|at| at.elapsed() < TURNED_AWAY);
+    // Only the best stream can be asked of one client alone.
+    if turned_away
+        && ceiling.is_none()
+        && let Ok(opened) = api.open_audio_via(id, Client::Music).await
+    {
+        return Ok(opened);
+    }
+    let opened = api.open_audio_within(id, ceiling).await?;
+    if opened.0.user_agent == Client::Music.user_agent() && !turned_away {
+        log::debug!("playback: the tokenless clients were refused, asking the signed-in one first");
+        *fell_through() = Some(Instant::now());
+    }
+    Ok(opened)
+}
+
 /// Opens the stream and waits for the preroll, each under its own deadline. With a shelf, the
 /// track is kept in the vault once all of it has arrived. A file with a segment index gets a
 /// reach, whose downloads ask the stream host through `media`.
@@ -276,7 +307,7 @@ async fn attempt_open(
     shelf: Option<&Shelf>,
 ) -> Result<Loaded> {
     let started = Instant::now();
-    let (format, audio) = tokio::time::timeout(PATIENCE, api.open_audio_within(id, ceiling))
+    let (format, audio) = tokio::time::timeout(PATIENCE, open_audio(api, id, ceiling))
         .await
         .context("stream metadata timed out")??;
     let total = audio.total();
