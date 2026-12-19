@@ -10,6 +10,17 @@ wait 2000
 tap 70 96
 wait 6000
 shot search
-tap 27 18
+# Does the page take a tap on its own search button?
+tap 330 78
 wait 3000
-shot after-toggle
+shot page-tap
+# Does the account menu still open?
+tap 376 18
+wait 2500
+shot account
+tap 201 500
+wait 1500
+# Does going back work?
+tap 60 18
+wait 4000
+shot back
