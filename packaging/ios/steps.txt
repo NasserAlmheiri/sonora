@@ -1,22 +1,11 @@
 # The window starts 62 points below the top of the screen, so a point here is that much less
 # than where it shows in a screenshot.
+shot welcome
 tap 201 253
 wait 3000
 tap 201 484
 wait 12000
 shot home
-swipe 201 500 201 200 1000
-wait 2500
-shot slow-swipe
-swipe 201 200 201 500 1000
-wait 2000
-swipe 330 320 60 320 600
-wait 2500
-shot shelf-swipe
-# The arrow that pages "Song mixes" on.
-tap 361 205
-wait 2500
-shot shelf-next
 # The first card of "Song mixes".
 tap 108 320
 wait 8000

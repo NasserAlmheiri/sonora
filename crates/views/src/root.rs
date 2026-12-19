@@ -1762,6 +1762,9 @@ impl Render for Root {
                 this.rounded(radius).overflow_hidden()
             })
             .when(paged && !backed, |this| this.bg(theme.background))
+            // The sign-in page ends in no bar, so it stays above what the system keeps of the
+            // window's foot. Every other page ends in the player bar, which runs through it.
+            .when(show_sign_in, |this| this.pb(PlayerBar::foot(window)))
             .text_color(theme.foreground)
             .capture_any_mouse_down(|_, window, cx| {
                 if ui::MiddleScroll::cancel(cx) {

@@ -1,43 +1,31 @@
-//! What only an iOS window is asked: to stay clear of the status bar, the home indicator and
-//! the keyboard, and to colour what is left around it like the theme.
+//! What only an iOS window is asked: to stay clear of the status bar and the keyboard, to run
+//! down to the foot of the screen, and to colour what is left around it like the theme.
 
 use gpui::{App, Hsla, Rgba};
 use gpui_platform_ios::StatusBarContentStyle;
 use gpui_platform_ios::ios::{
-    set_fits_safe_area, set_status_bar_style, set_surround_color, set_surround_foot_color,
+    set_fits_safe_area, set_reaches_foot, set_status_bar_style, set_surround_color,
 };
-use state::{SessionState, Sonora};
 use ui::{ActiveTheme as _, Theme};
 
 /// How bright a background has to be before the status bar's clock and icons turn dark.
 const BRIGHT: f32 = 0.5;
 
-/// Keeps the window inside the safe area and its surround in step with the theme and with
-/// what stands at the window's foot. Call it once the theme and the session exist and before
-/// the window opens.
+/// Keeps the window clear of the status bar and the keyboard, lets it reach the foot of the
+/// screen so the player bar does, and keeps its surround in step with the theme. Call it once
+/// the theme exists and before the window opens.
 pub fn install(cx: &mut App) {
     set_fits_safe_area(true);
+    set_reaches_foot(true);
     paint(cx);
     cx.observe_global::<Theme>(paint).detach();
-    let session = Sonora::global(cx).session.clone();
-    cx.observe(&session, |_, cx| paint(cx)).detach();
 }
 
-/// Paints the surround in the page colour, with the player bar's colour under the window while
-/// the bar stands at its foot, and picks the status bar style that reads on the page.
+/// Paints the surround in the page colour and picks the status bar style that reads on it.
 fn paint(cx: &mut App) {
-    let theme = *cx.theme();
-    // The sign-in page runs to the foot of the window. Every other page ends in the player bar.
-    let barred = !matches!(
-        Sonora::global(cx).session.read(cx).state(),
-        SessionState::SignedOut | SessionState::Failed(_) | SessionState::Authorizing(_)
-    );
-    set_surround_color(packed(theme.background));
-    set_surround_foot_color(packed(match barred {
-        true => theme.sidebar,
-        false => theme.background,
-    }));
-    let background = Rgba::from(theme.background);
+    let background = cx.theme().background;
+    set_surround_color(packed(background));
+    let background = Rgba::from(background);
     let brightness = 0.2126 * background.r + 0.7152 * background.g + 0.0722 * background.b;
     set_status_bar_style(match brightness < BRIGHT {
         true => StatusBarContentStyle::Light,

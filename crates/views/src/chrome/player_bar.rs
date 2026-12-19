@@ -47,6 +47,8 @@ const ICON_GLYPH: f32 = 16.;
 /// columns, the right side's `gap_2` between its groups, the `gap_1` between the panel buttons
 /// and the volume group's `gap_1` between the mute button and the slider.
 const BAR_PAD: f32 = 1.25;
+/// The padding above and below a stacked bar's rows, in rems, which is what `py_2` gives.
+const STACKED_PAD: f32 = 0.5;
 const COLUMN_GAP: f32 = 1.;
 const SIDE_GAP: f32 = 0.5;
 const TOOL_GAP: f32 = 0.25;
@@ -706,9 +708,18 @@ impl PlayerBar {
     /// height otherwise.
     pub(crate) fn height(window: &Window, cx: &gpui::App) -> Pixels {
         match Self::floating(window, cx) {
-            true => ui::snapped(Self::slim_height(cx) + Self::clear(cx) * 2., window),
+            true => {
+                ui::snapped(Self::slim_height(cx) + Self::clear(cx) * 2., window)
+                    + Self::foot(window)
+            }
             false => Self::strip_height(window, cx),
         }
+    }
+
+    /// How much of the window's foot the system keeps for itself, as a phone does for its home
+    /// indicator. The bar's surface runs down through it, and what the bar holds stays above.
+    pub(crate) fn foot(window: &Window) -> Pixels {
+        window.insets().safe_area.bottom.max(Pixels::ZERO)
     }
 
     /// How far above the window's foot the bar's own surface reaches, which toasts slide out
@@ -718,7 +729,8 @@ impl PlayerBar {
         match Self::floating(window, cx) {
             true => {
                 let pill = ui::snapped(Self::slim_height(cx), window);
-                (Self::height(window, cx) + pill) / 2.
+                let foot = Self::foot(window);
+                (Self::height(window, cx) - foot + pill) / 2. + foot
             }
             false => Self::strip_height(window, cx),
         }
@@ -733,7 +745,7 @@ impl PlayerBar {
             true => theme.metrics.player_bar + theme.metrics.pad * 3.,
             false => Self::row_height(layout, cx),
         };
-        ui::snapped(height, window)
+        ui::snapped(height, window) + Self::foot(window)
     }
 
     /// How many icon buttons one of the bar's slots stands: its items that have something to
@@ -946,12 +958,21 @@ impl PlayerBar {
     /// at this width.
     fn frame(base: Stateful<Div>, window: &Window, cx: &App) -> Stateful<Div> {
         let layout = Self::layout(cx);
+        let foot = Self::foot(window);
+        let stacked = Self::stacked(window, layout);
         base.flex()
             .w_full()
             .h(Self::strip_height(window, cx))
             .flex_none()
             .px_5()
             .when(Self::stacked(window, layout), |this| this.py_2())
+            .when(foot > Pixels::ZERO, |this| {
+                this.pb(foot
+                    + match stacked {
+                        true => window.rem_size() * STACKED_PAD,
+                        false => Pixels::ZERO,
+                    })
+            })
     }
 
     /// Lays `parts` out in `base` as a bar along the window's foot is laid out at this width,
@@ -1171,7 +1192,10 @@ impl Render for PlayerBar {
                 .items_center()
                 // The island's pill is only as tall as the slim line lets it be, with no room
                 // for a bar's padding.
-                .when(!floating, |this| this.py(theme.metrics.pad))
+                .when(!floating, |this| {
+                    this.py(theme.metrics.pad)
+                        .pb(theme.metrics.pad + Self::foot(window))
+                })
                 .gap_3()
                 .child(
                     div()
@@ -1322,6 +1346,7 @@ impl Render for PlayerBar {
                 .items_center()
                 .justify_center()
                 .px(clear)
+                .pb(Self::foot(window))
                 .child(content),
             false => content,
         };

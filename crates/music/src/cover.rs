@@ -128,6 +128,23 @@ pub fn thumbnail_side(edge: u32, current: u32) -> Option<u32> {
         .filter(|side| *side < current)
 }
 
+/// The side to ask of a cover server that scales its picture to any size, up as well as down,
+/// so a cover decoded at `edge` pixels stays sharp: the smallest of the thumbnail sides at or
+/// above `edge`. `None` when that is the `current` side the url already asks for. A dense
+/// screen draws a small card over more pixels than the url a provider hands out covers.
+pub fn scaled_side(edge: u32, current: u32) -> Option<u32> {
+    THUMBNAIL_SIDES
+        .into_iter()
+        .find(|side| *side >= edge)
+        .filter(|side| *side != current)
+}
+
+/// [`scaled_side`] for a server that fits the picture inside the square it is asked for rather
+/// than filling it, so a picture up to 3:2 still covers `edge` on its shorter side.
+pub fn fitted_scaled_side(edge: u32, current: u32) -> Option<u32> {
+    scaled_side(edge.saturating_add(edge / 2), current)
+}
+
 /// [`thumbnail_side`] for a server that fits the picture inside the square it is asked for
 /// rather than filling it, so a picture up to 3:2 still covers `edge` on its shorter side.
 pub fn fitted_thumbnail_side(edge: u32, current: u32) -> Option<u32> {

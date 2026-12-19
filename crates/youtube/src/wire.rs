@@ -205,9 +205,12 @@ pub fn cover_large(thumbnails: &[ytmusic::Thumbnail]) -> Option<String> {
         .map(|thumb| resized(&thumb.url, COVER_LARGE))
 }
 
-/// Shrinks matching width and height options or a longest-side option on a Google cover URL.
-/// Without `-c` the server fits the picture inside that square rather than cropping it, so the
-/// side leaves room for a wide one. Returns `None` if no smaller size covers `edge`.
+/// Resizes matching width and height options or a longest-side option on a Google cover URL to
+/// the size that covers `edge`. The server scales the same picture to any size, so this grows a
+/// url as well as shrinks it: the api hands some cards 226 pixels, which a dense screen draws
+/// over twice as many. Without `-c` the server fits the picture inside that square rather than
+/// cropping it, so the side leaves room for a wide one. Returns `None` if the url already asks
+/// for that size.
 pub fn thumbnail_at(url: &str, edge: u32) -> Option<String> {
     let (base, options) = url.rsplit_once('=')?;
     let host = base.strip_prefix("https://")?.split('/').next()?;
@@ -228,8 +231,8 @@ pub fn thumbnail_at(url: &str, edge: u32) -> Option<String> {
         _ => return None,
     };
     let side = match options.split('-').any(|option| option == "c") {
-        true => music::cover::thumbnail_side(edge, current)?,
-        false => music::cover::fitted_thumbnail_side(edge, current)?,
+        true => music::cover::scaled_side(edge, current)?,
+        false => music::cover::fitted_scaled_side(edge, current)?,
     };
     let options = options
         .split('-')
@@ -314,5 +317,21 @@ mod tests {
         assert_eq!(at("s544"), shrunk("s128"));
         assert_eq!(at("s544-c"), shrunk("s64-c"));
         assert_eq!(at("w544-h306-l90-rj"), None);
+    }
+
+    /// A card the api hands 226 pixels is asked for more on a screen that draws it over more.
+    #[test]
+    fn a_small_cover_grows_for_a_dense_screen() {
+        let at = |options: &str, edge| {
+            thumbnail_at(
+                &format!("https://lh3.googleusercontent.com/cover={options}"),
+                edge,
+            )
+        };
+        let sized =
+            |options: &str| Some(format!("https://lh3.googleusercontent.com/cover={options}"));
+        assert_eq!(at("w226-h226-l90-rj", 512), sized("w768-h768-l90-rj"));
+        assert_eq!(at("w226-h226-c-l90-rj", 512), sized("w512-h512-c-l90-rj"));
+        assert_eq!(at("w512-h512-c-l90-rj", 512), None);
     }
 }
