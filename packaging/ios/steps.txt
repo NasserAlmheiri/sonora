@@ -8,24 +8,13 @@ tap 376 18
 wait 2000
 tap 265 157
 wait 4000
-# Appearance tab, then down the page
-tap 148 121
+# Music folders
+tap 201 328
 wait 3000
-swipe 201 620 201 180 900
+shot music-folders
+# Radio stations, from the same list
+tap 60 18
 wait 2500
-shot appearance-2
-swipe 201 620 201 180 900
-wait 2500
-shot appearance-3
-swipe 201 620 201 180 900
-wait 2500
-shot appearance-4
-swipe 201 620 201 180 900
-wait 2500
-shot appearance-5
-swipe 201 620 201 180 900
-wait 2500
-shot appearance-6
-swipe 201 620 201 180 900
-wait 2500
-shot appearance-7
+tap 201 380
+wait 3000
+shot radio-stations
