@@ -392,6 +392,12 @@ impl Tool for MiniPlayer {
         "icons/external-link.svg"
     }
 
+    /// The mini player is a second window floating over the desktop. A phone or a tablet shows
+    /// one window at a time, where it would only take the place of the main one.
+    fn present(&self, _window: &Window, _cx: &App) -> bool {
+        cfg!(not(any(target_os = "ios", target_os = "android")))
+    }
+
     fn press(&self, window: &mut Window, cx: &mut App) {
         window.dispatch_action(Box::new(OpenMiniPlayer), cx);
     }
