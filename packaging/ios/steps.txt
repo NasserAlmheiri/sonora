@@ -1,10 +1,25 @@
-# The centred bar upright, a queue row dragged after a hold, and the compact bar on its side.
+# Pulling the player down from lyrics by its grip and from the cover, the centred bar, a queue drag after a hold, the compact bar on its side.
 tap 201 253
 wait 3000
 tap 201 501
 wait 9000
+tap 201 420
+wait 600
+tap 201 654
+wait 1500
+shot lyrics-with-grip
+swipe 201 30 201 320 400
+wait 3000
+shot pulled-from-lyrics
+tap 369 754
+wait 3000
+tap 201 420
+wait 600
+tap 166 654
+wait 1500
 swipe 201 250 201 520 400
 wait 3000
+shot pulled-from-cover
 tap 376 18
 wait 2000
 tap 265 157

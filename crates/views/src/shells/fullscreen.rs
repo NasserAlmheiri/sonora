@@ -5,10 +5,10 @@ use std::time::{Duration, Instant};
 use gpui::accesskit::Role;
 use gpui::prelude::*;
 use gpui::{
-    AnyElement, AnyView, App, Bounds, ClickEvent, Context, Corners, Entity, EntityId, FocusHandle,
-    FontWeight, KeyDownEvent, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, Render, ScrollEvent, ScrollSource, SharedString, SpringConfig,
-    SpringState, Stateful, StyleRefinement, Task, TextRun, TextShadow, TouchPhase,
+    AnyElement, AnyView, App, Bounds, ClickEvent, Context, Corners, DispatchPhase, Entity,
+    EntityId, FocusHandle, FontWeight, KeyDownEvent, MouseButton, MouseDownEvent, MouseExitEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollEvent, ScrollSource, SharedString,
+    SpringConfig, SpringState, Stateful, StyleRefinement, Task, TextRun, TextShadow, TouchPhase,
 };
 use gpui::{Div, Window, anchored, canvas, div, linear_color_stop, linear_gradient, phi, px, rems};
 use i18n::t;
@@ -55,6 +55,9 @@ const COVER_TALL_TIGHT_REST: f32 = 0.72;
 const COVER_MIN: f32 = 96.;
 /// How far down a finger pulls the player on a handheld before it leaves.
 const PULL: f32 = 110.;
+/// The grip along the player's top on a handheld, which says it can be pulled down.
+const GRIP_WIDTH: f32 = 36.;
+const GRIP_HEIGHT: f32 = 5.;
 /// How far down the player the page colour fades out from the top on a handheld, in title bar
 /// heights.
 const HEAD_FADE: f32 = 2.;
@@ -492,11 +495,19 @@ impl FullscreenView {
     }
 
     /// Follows a finger pulling the player down, which leaves it once the pull is `PULL` long,
-    /// as the leave button does. Only a pan nothing under the finger scrolled with gets here,
-    /// so lyrics and a queue scroll first and pull once they are at their top.
+    /// as the leave button does. Over the cover a pull starts anywhere. Lyrics and a queue
+    /// scroll under the finger, so over them it starts along the top, where the grip is drawn,
+    /// and the pan is kept from the list.
     fn pull(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         if !crate::chrome::HANDHELD || event.source != ScrollSource::Touch {
             return;
+        }
+        let head = cx.theme().metrics.title_bar * HEAD_FADE;
+        if self.panel.is_some() && event.position.y > head {
+            return;
+        }
+        if self.panel.is_some() {
+            cx.stop_propagation();
         }
         if event.touch_phase != TouchPhase::Moved {
             self.pulled = Pixels::ZERO;
@@ -2002,7 +2013,6 @@ impl Render for FullscreenView {
             ))
             // A trackpad reports fingers that only touch it as a scroll that moves nothing.
             .on_scroll(cx.listener(|this, event: &ScrollEvent, window, cx| {
-                this.pull(event, window, cx);
                 if event.delta.pixel_delta(window.line_height()) != Point::default() {
                     if !this.awake {
                         cx.show_cursor();
@@ -2068,6 +2078,41 @@ impl Render for FullscreenView {
                             linear_color_stop(theme.background.opacity(0.), 1.),
                         )),
                 )
+                // The grip a finger pulls the player down by, and the listener that hears the
+                // pull before a list under the finger takes the pan for itself.
+                .child(
+                    div()
+                        .absolute()
+                        .top(theme.metrics.pad)
+                        .left_0()
+                        .right_0()
+                        .flex()
+                        .justify_center()
+                        .opacity(1. - hide)
+                        .child(
+                            div()
+                                .w(px(GRIP_WIDTH))
+                                .h(px(GRIP_HEIGHT))
+                                .rounded_full()
+                                .bg(theme.muted_foreground),
+                        ),
+                )
+                .child({
+                    let this = cx.entity().downgrade();
+                    canvas(
+                        |_, _, _| {},
+                        move |_, _, window, _| {
+                            window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
+                                if phase == DispatchPhase::Capture {
+                                    this.update(cx, |this, cx| this.pull(event, window, cx))
+                                        .ok();
+                                }
+                            });
+                        },
+                    )
+                    .absolute()
+                    .size_0()
+                })
             })
             .children(behind)
             .child({
