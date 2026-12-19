@@ -2,14 +2,22 @@
 # than where it shows in a screenshot.
 tap 201 253
 wait 3000
-shot youtube-sheet
-# "Use Guest mode"
 tap 201 484
 wait 12000
 shot home
-swipe 201 600 201 250
+swipe 201 500 201 200 1000
 wait 2500
-shot home-scrolled
-swipe 201 250 201 600
-wait 1500
-shot home-back-up
+shot slow-swipe
+swipe 201 200 201 500 1000
+wait 2000
+swipe 330 320 60 320 600
+wait 2500
+shot shelf-swipe
+# The arrow that pages "Song mixes" on.
+tap 361 205
+wait 2500
+shot shelf-next
+# The first card of "Song mixes".
+tap 108 320
+wait 8000
+shot card-opened
