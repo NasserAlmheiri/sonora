@@ -80,7 +80,8 @@ jobs:
       - name: install axe
         run: |
           brew tap cameroncooke/axe || true
-          brew install axe || true
+          brew trust cameroncooke/axe || true
+          brew install cameroncooke/axe/axe || true
           axe --version || true
 
       - name: run in the simulator
