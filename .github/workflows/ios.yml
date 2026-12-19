@@ -37,13 +37,14 @@ jobs:
           cache-on-failure: true
 
       - name: build
-        run: cargo build --locked --package sonora --target "$TARGET"
+        # The build that goes on a phone is the optimised one, as the desktop releases are.
+        run: cargo build --locked --release --package sonora --target "$TARGET"
 
       - name: package
         run: |
           app=Payload/Sonora.app
           mkdir -p "$app"
-          cp "target/$TARGET/debug/sonora" "$app/sonora"
+          cp "target/$TARGET/release/sonora" "$app/sonora"
           strip -x "$app/sonora"
           version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="sonora"))')
           sed "s/SONORA_VERSION/$version/" packaging/ios/Info.plist > "$app/Info.plist"
