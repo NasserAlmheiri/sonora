@@ -1,25 +1,18 @@
-# The tones play in the fullscreen player; the lyrics and queue tabs, then leaving it.
-tap 201 253
+# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
+# pixels to the point.
+tap 410 379
 wait 3000
-tap 201 501
+tap 422 678
+wait 12000
+tap 70 104
+wait 3000
+# The search field, then a query
+tap 400 110
+wait 1500
+type daft punk
+wait 9000
+shot typed-and-waited
+# The Search button at the field's end
+tap 780 110
 wait 8000
-tap 201 400
-wait 600
-# Lyrics tab
-tap 201 654
-wait 2500
-shot lyrics
-tap 201 400
-wait 600
-# The button before volume
-tap 285 754
-wait 2500
-shot devices
-tap 201 300
-wait 1000
-tap 201 400
-wait 600
-# Leave the fullscreen player
-tap 369 754
-wait 3000
-shot left-fullscreen
+shot searched
