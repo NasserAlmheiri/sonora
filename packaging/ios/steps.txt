@@ -1,5 +1,5 @@
 shot welcome
-# "Continue offline", 62 points of status bar above the window
-tap 201 693
-wait 5000
-shot offline
+# YouTube Music row. The window starts 62 points below the top of the screen.
+tap 201 253
+wait 4000
+shot youtube
