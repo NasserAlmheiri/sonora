@@ -3,43 +3,30 @@
 tap 201 253
 wait 3000
 tap 201 501
-wait 8000
-tap 201 400
-wait 600
-# Artwork tab
-tap 166 654
-wait 2500
-shot artwork
-tap 201 400
-wait 600
-# Drag the seek bar back to the start of the track
-swipe 150 754 75 754 600
-wait 1500
-shot seeked
-tap 201 400
-wait 600
-# Next, then previous
-tap 330 713
-wait 2500
-shot next
-tap 252 713
-wait 2500
-shot previous
-tap 201 400
-wait 600
-# Shuffle and repeat
-tap 213 713
-wait 1200
-tap 369 713
-wait 1500
-shot shuffle-repeat
-# Volume
-tap 327 754
+wait 10000
+tap 376 18
 wait 2000
-shot volume
-tap 201 400
-wait 600
-# The button before volume
-tap 285 754
+tap 265 157
+wait 4000
+# Appearance tab, two pages down, Customize panels
+tap 148 121
+wait 3000
+swipe 201 620 201 180 900
 wait 2500
-shot devices
+swipe 201 620 201 180 900
+wait 2500
+tap 201 447
+wait 4000
+shot customize
+# Hold the Settings tile and drag it into the player bar's first slot
+drag 135 309 196 754 1400
+wait 2500
+shot dragged-into-bar
+# Hold the Equalizer tile and drag it into the title bar's middle slot
+drag 267 309 222 18 1400
+wait 2500
+shot dragged-into-title
+# Done
+tap 298 124
+wait 3000
+shot done
