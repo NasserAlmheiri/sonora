@@ -759,8 +759,12 @@ impl RenderOnce for PagedHead {
         } = self;
         let overrides = std::mem::take(base.style());
         let theme = *cx.theme();
+        // A title longer than the shelf is wide gives way to the arrows beside it, which a
+        // narrow window would otherwise push off its edge.
         let heading = Label::new(title.clone())
             .title()
+            .min_w_0()
+            .truncate()
             .heading(part(tag, "heading", place), 2);
         let heading = match count {
             None => heading.into_any_element(),
