@@ -1,1 +1,7 @@
+# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
+# pixels to the point.
 shot welcome
+# YouTube Music row
+tap 410 379
+wait 3000
+shot youtube-sheet
