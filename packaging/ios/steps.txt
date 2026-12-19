@@ -1,4 +1,4 @@
-# The equalizer: its switch, its page, a band dragged.
+# The equalizer: hold a band, then drag it up; then the bass slider.
 tap 201 253
 wait 3000
 tap 201 501
@@ -13,13 +13,13 @@ type equal
 wait 3000
 tap 150 123
 wait 4000
-# The switch, then the chevron into the page
 tap 340 235
 wait 1500
 tap 377 235
 wait 4000
-shot equalizer-page
-# Drag whatever stands in the middle of the page upwards, as a band's handle would be
-swipe 201 400 201 330 700
+drag 207 468 207 400 800
 wait 2000
-shot equalizer-dragged
+shot band-dragged
+swipe 201 600 201 500 700
+wait 2000
+shot scrolled
