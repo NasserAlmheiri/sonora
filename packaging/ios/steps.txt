@@ -14,7 +14,7 @@ type custom
 wait 3000
 tap 150 123
 wait 3000
-tap 370 400
+tap 370 238
 wait 3000
 shot customize
 swipe 141 314 250 750 1500
