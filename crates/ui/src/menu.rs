@@ -1283,7 +1283,9 @@ impl RenderOnce for Menu {
             .and_then(Trigger::bounds)
             .filter(|_| scrolls && beside.is_none())
             .map(|bounds| {
-                let below = window.viewport_size().height - bounds.bottom() - WINDOW_MARGIN;
+                // What the system keeps of the window's foot is no room for a menu.
+                let foot = window.insets().safe_area.bottom;
+                let below = window.viewport_size().height - foot - bounds.bottom() - WINDOW_MARGIN;
                 let above = bounds.top() - WINDOW_MARGIN;
                 below.max(above) - TRIGGER_GAP
             });
