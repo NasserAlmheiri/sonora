@@ -1,4 +1,4 @@
-# Settings search for the equalizer, then the panel customization.
+# The equalizer: its switch, its page, a band dragged.
 tap 201 253
 wait 3000
 tap 201 501
@@ -11,7 +11,15 @@ tap 150 78
 wait 1500
 type equal
 wait 3000
-shot equalizer-search
 tap 150 123
 wait 4000
-shot equalizer-result
+# The switch, then the chevron into the page
+tap 340 235
+wait 1500
+tap 377 235
+wait 4000
+shot equalizer-page
+# Drag whatever stands in the middle of the page upwards, as a band's handle would be
+swipe 201 400 201 330 700
+wait 2000
+shot equalizer-dragged
