@@ -1,43 +1,17 @@
-# The window starts 62 points below the top of the screen, so a point here is that much less
-# than where it shows in a screenshot.
-tap 201 253
+# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
+# pixels to the point.
+tap 410 379
 wait 3000
-tap 201 501
-wait 10000
-tap 26 18
-wait 2000
+tap 422 678
+wait 12000
 tap 70 104
 wait 3000
 type daft punk
 wait 1500
 key enter
-wait 8000
-# The artist card
-tap 201 188
-wait 8000
-shot artist
-swipe 201 600 201 200 800
-wait 3000
-shot artist-down
-# Back to the results, then a song
-tap 60 18
-wait 4000
-tap 150 358
 wait 9000
-shot song-tapped
-# Sidebar pages
-tap 26 18
-wait 2000
-tap 70 138
-wait 4000
-shot recents
-tap 26 18
-wait 2000
-tap 70 247
-wait 4000
-shot albums
-tap 26 18
-wait 2000
-tap 70 318
-wait 4000
-shot playlists
+shot searched
+# The first song of the results, with a long press for its menu
+hold 500 300
+wait 2500
+shot row-menu
