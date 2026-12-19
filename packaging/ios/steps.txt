@@ -1,7 +1,11 @@
 # An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
 # pixels to the point.
-shot welcome
-# YouTube Music row
 tap 410 379
 wait 3000
-shot youtube-sheet
+# Use Guest mode
+tap 422 678
+wait 12000
+shot home
+swipe 410 800 410 300 900
+wait 2500
+shot home-scrolled
