@@ -9,7 +9,7 @@ wait 2000
 tap 265 157
 wait 4000
 # Playback tab: a switch, the sleep timer's slider, then a quality tile one page down
-tap 254 121
+tap 220 121
 wait 3000
 tap 366 275
 wait 1500
@@ -21,19 +21,11 @@ wait 2500
 tap 106 203
 wait 1500
 shot quality-low
-# Lyrics tab, one page down: the text size stepper, twice
-tap 184 121
-wait 3000
-swipe 201 620 201 180 900
-wait 2500
-tap 373 403
-wait 800
-tap 373 403
-wait 1500
-shot stepper
-# Search settings
+# A result of settings search leads to its row
 tap 150 78
 wait 1500
-type gapless
+type layout
 wait 3000
-shot settings-search
+tap 150 123
+wait 3000
+shot search-result-opened
