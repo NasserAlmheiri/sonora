@@ -36,5 +36,9 @@ while :; do
     [ "$said" -gt 0 ] && [ "$quiet" -ge 120 ] && echo "the script went quiet" && break
 done
 xcrun simctl io "$udid" screenshot "$out/99-last.png" >/dev/null 2>&1 || true
+# Where every thread of Sonora stands as the script ends, which is what tells a hang from a
+# page that is only slow. A simulator's app is a process of this Mac, so `sample` reaches it.
+pid=$(pgrep -x sonora | head -n 1)
+[ -n "$pid" ] && sample "$pid" 2 -file "$out/sample.txt" >/dev/null 2>&1 || true
 echo "took $seen pictures"
 grep -a '^script: ' "$log" | tr -d '\r' | tail -n 80
