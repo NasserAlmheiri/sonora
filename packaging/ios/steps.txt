@@ -1,17 +1,40 @@
-# An iPad: the window starts 24 points below the top of the screen, and a screenshot holds two
-# pixels to the point.
-tap 410 379
+# A last pass over the player on the build that ships: visualizer, volume, seek, queue.
+tap 201 253
 wait 3000
-tap 422 678
-wait 12000
-tap 70 104
-wait 3000
-type daft punk
-wait 1500
-key enter
-wait 9000
-shot searched
-# The first song of the results, with a long press for its menu
-hold 500 300
+tap 201 501
+wait 8000
+tap 201 400
+wait 600
+tap 166 654
 wait 2500
-shot row-menu
+shot visualizer
+tap 201 400
+wait 600
+tap 327 754
+wait 1500
+shot volume-raised
+# Drag the volume slider down
+swipe 327 640 327 700 600
+wait 1500
+shot volume-dragged
+tap 201 300
+wait 1000
+tap 201 400
+wait 600
+# Seek back
+swipe 150 754 75 754 600
+wait 1500
+shot seeked
+tap 201 400
+wait 600
+# Queue tab: reorder, then clear
+tap 236 654
+wait 2000
+drag 150 259 150 345 900
+wait 1500
+shot reordered
+tap 201 560
+wait 600
+tap 321 52
+wait 1500
+shot cleared
