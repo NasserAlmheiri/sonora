@@ -8,43 +8,32 @@ tap 376 18
 wait 2000
 tap 265 157
 wait 4000
-# Appearance tab, two pages down to the Interface group
-tap 148 121
-wait 3000
-swipe 201 620 201 180 900
-wait 2500
-swipe 201 620 201 180 900
-wait 2500
-# The typeface picker: search, then take JetBrains Mono
-tap 345 238
-wait 4000
-type jet
-wait 3000
-tap 200 304
-wait 4000
-shot font-chosen
-# The remaining settings tabs, each from its top and one page down
-tap 184 121
-wait 3000
-shot tab-3
-swipe 201 620 201 180 900
-wait 2500
-shot tab-3-down
-tap 220 121
-wait 3000
-shot tab-4
-swipe 201 620 201 180 900
-wait 2500
-shot tab-4-down
+# Playback tab: a switch, the sleep timer's slider, then a quality tile one page down
 tap 254 121
 wait 3000
-shot tab-5
+tap 366 275
+wait 1500
+swipe 252 483 330 483 700
+wait 1500
+shot switch-and-slider
 swipe 201 620 201 180 900
 wait 2500
-shot tab-5-down
-tap 290 121
+tap 106 203
+wait 1500
+shot quality-low
+# Lyrics tab, one page down: the text size stepper, twice
+tap 184 121
 wait 3000
-shot tab-6
 swipe 201 620 201 180 900
 wait 2500
-shot tab-6-down
+tap 373 403
+wait 800
+tap 373 403
+wait 1500
+shot stepper
+# Search settings
+tap 150 78
+wait 1500
+type gapless
+wait 3000
+shot settings-search
