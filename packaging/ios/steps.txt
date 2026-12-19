@@ -1,14 +1,25 @@
-# Landscape on a phone, browsing.
+# The tones play in the fullscreen player; the lyrics and queue tabs, then leaving it.
 tap 201 253
 wait 3000
 tap 201 501
-wait 10000
-turn landscape
-wait 4000
-shot landscape-home
-swipe 400 300 400 80 700
+wait 8000
+tap 201 400
+wait 600
+# Lyrics tab
+tap 201 654
 wait 2500
-shot landscape-scrolled
-tap 26 18
-wait 2000
-shot landscape-sidebar
+shot lyrics
+tap 201 400
+wait 600
+# The button before volume
+tap 285 754
+wait 2500
+shot devices
+tap 201 300
+wait 1000
+tap 201 400
+wait 600
+# Leave the fullscreen player
+tap 369 754
+wait 3000
+shot left-fullscreen
