@@ -95,7 +95,7 @@ jobs:
           cp "target/$TARGET/debug/sonora" "$app/sonora"
           version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="sonora"))')
           sed "s/SONORA_VERSION/$version/" packaging/ios/Info.plist > "$app/Info.plist"
-          codesign --force --sign - --entitlements packaging/ios/simulator.entitlements "$app"
+          codesign --force --sign - "$app"
 
       - uses: actions/upload-artifact@v7
         if: inputs.what == 'build'
@@ -111,7 +111,7 @@ jobs:
         run: |
           gh run download "${{ inputs.app }}" --repo "${{ github.repository }}" --name simulator-app --dir out
           chmod +x out/Sonora.app/sonora
-          codesign --force --sign - --entitlements packaging/ios/simulator.entitlements out/Sonora.app
+          codesign --force --sign - out/Sonora.app
 
       - name: run in the simulator
         run: |
