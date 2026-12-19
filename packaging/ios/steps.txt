@@ -4,7 +4,28 @@ tap 201 253
 wait 3000
 tap 201 501
 wait 10000
-# A long press on the player bar
-hold 130 713
+tap 376 18
+wait 2000
+tap 265 157
+wait 4000
+# Appearance tab, then down the page
+tap 148 121
+wait 3000
+swipe 201 620 201 180 900
 wait 2500
-shot bar-menu
+shot appearance-2
+swipe 201 620 201 180 900
+wait 2500
+shot appearance-3
+swipe 201 620 201 180 900
+wait 2500
+shot appearance-4
+swipe 201 620 201 180 900
+wait 2500
+shot appearance-5
+swipe 201 620 201 180 900
+wait 2500
+shot appearance-6
+swipe 201 620 201 180 900
+wait 2500
+shot appearance-7
