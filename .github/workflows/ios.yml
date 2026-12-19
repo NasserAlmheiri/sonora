@@ -126,7 +126,7 @@ jobs:
           xcrun simctl install "$udid" out/Sonora.app
           # What Sonora logs to the console, when a round wants more than the warnings.
           [ -s packaging/ios/rust_log ] && export SIMCTL_CHILD_RUST_LOG="$(cat packaging/ios/rust_log)"
-          SIMCTL_CHILD_RUST_BACKTRACE=1 SIMCTL_CHILD_GPUI_TOUCH_SCRIPT="$PWD/packaging/ios/steps.txt" xcrun simctl launch --console-pty "$udid" org.sonorahq.sonora > shots/console.log 2>&1 &
+          SIMCTL_CHILD_RUST_BACKTRACE=1 SIMCTL_CHILD_GPUI_TOUCH_SCRIPT="$PWD/packaging/ios/steps.txt" SIMCTL_CHILD_GPUI_TOUCH_SHOTS="$PWD/shots" xcrun simctl launch --console-pty "$udid" org.sonorahq.sonora > shots/console.log 2>&1 &
           packaging/ios/drive.sh "$udid" shots
           xcrun simctl spawn "$udid" log show --last 5m --style compact --predicate 'process == "sonora"' > shots/system.log 2>&1 || true
           data=$(xcrun simctl get_app_container "$udid" org.sonorahq.sonora data 2>/dev/null || true)
