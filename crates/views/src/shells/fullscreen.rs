@@ -7,8 +7,8 @@ use gpui::prelude::*;
 use gpui::{
     AnyElement, AnyView, App, Bounds, ClickEvent, Context, Corners, Entity, EntityId, FocusHandle,
     FontWeight, KeyDownEvent, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, Render, ScrollEvent, SharedString, SpringConfig, SpringState,
-    Stateful, StyleRefinement, Task, TextRun, TextShadow,
+    MouseUpEvent, Pixels, Point, Render, ScrollEvent, ScrollSource, SharedString, SpringConfig,
+    SpringState, Stateful, StyleRefinement, Task, TextRun, TextShadow, TouchPhase,
 };
 use gpui::{Div, Window, anchored, canvas, div, linear_color_stop, linear_gradient, phi, px, rems};
 use i18n::t;
@@ -53,6 +53,8 @@ const COVER_TALL_REST: f32 = 0.56;
 const COVER_WIDE_REST: f32 = 0.4;
 const COVER_TALL_TIGHT_REST: f32 = 0.72;
 const COVER_MIN: f32 = 96.;
+/// How far down a finger pulls the player on a handheld before it leaves.
+const PULL: f32 = 110.;
 /// How far down the player the page colour fades out from the top on a handheld, in title bar
 /// heights.
 const HEAD_FADE: f32 = 2.;
@@ -194,6 +196,8 @@ pub struct FullscreenView {
     dock_natural: Rc<Cell<Pixels>>,
     /// Whether the last frame drew below `Room::Wide`, to tell when the window crosses it.
     was_narrow: Option<bool>,
+    /// How far down a finger has pulled the player in the pan it is making.
+    pulled: Pixels,
     /// The volume slider beside the mute button below `Room::Wide`, where the controls lie the
     /// way the player bar's do, and where the pointer hovers it.
     volume_bar: ScrubberState,
@@ -336,6 +340,7 @@ impl FullscreenView {
             landing: false,
             dock_natural: Rc::new(Cell::new(Pixels::ZERO)),
             was_narrow: None,
+            pulled: Pixels::ZERO,
             volume_bar: ScrubberState::new("fullscreen-volume"),
             sessions: cx.new(SessionsButton::new),
             over_volume: None,
@@ -484,6 +489,25 @@ impl FullscreenView {
         }
         self.last_pos = Some(event.position);
         self.poke(cx);
+    }
+
+    /// Follows a finger pulling the player down, which leaves it once the pull is `PULL` long,
+    /// as the leave button does. Only a pan nothing under the finger scrolled with gets here,
+    /// so lyrics and a queue scroll first and pull once they are at their top.
+    fn pull(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if !crate::chrome::HANDHELD || event.source != ScrollSource::Touch {
+            return;
+        }
+        if event.touch_phase != TouchPhase::Moved {
+            self.pulled = Pixels::ZERO;
+            return;
+        }
+        let moved = event.delta.pixel_delta(window.line_height()).y;
+        self.pulled = (self.pulled + moved).max(Pixels::ZERO);
+        if self.pulled >= px(PULL) {
+            self.pulled = Pixels::ZERO;
+            window.dispatch_action(Box::new(ToggleFullscreen), cx);
+        }
     }
 
     fn poke(&mut self, cx: &mut Context<Self>) {
@@ -1978,6 +2002,7 @@ impl Render for FullscreenView {
             ))
             // A trackpad reports fingers that only touch it as a scroll that moves nothing.
             .on_scroll(cx.listener(|this, event: &ScrollEvent, window, cx| {
+                this.pull(event, window, cx);
                 if event.delta.pixel_delta(window.line_height()) != Point::default() {
                     if !this.awake {
                         cx.show_cursor();

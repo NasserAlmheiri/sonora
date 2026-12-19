@@ -1,26 +1,48 @@
-# The strip under the status bar, on a light theme where a mismatch shows: over a page, then the player.
+# Pulling the player down, holding a card, the low layouts upright and on the side, a queue drag.
 tap 201 253
 wait 3000
 tap 201 501
 wait 9000
-tap 201 420
-wait 600
-tap 369 754
+swipe 201 250 201 520 400
 wait 3000
+shot pulled-down
+hold 114 330 1300
+wait 1500
+shot held-card
+tap 201 18
+wait 1200
 tap 376 18
 wait 2000
 tap 265 157
 wait 4000
-tap 148 121
+tap 150 78
+wait 1500
+type island
 wait 3000
-tap 372 308
+tap 150 123
 wait 3000
-shot light-settings
-tap 369 754
-wait 3000
-shot light-player-cover
-tap 201 420
-wait 500
-tap 201 654
+tap 106 157
 wait 2500
-shot light-player-lyrics
+shot compact
+turn landscape
+wait 3500
+shot compact-landscape
+turn portrait
+wait 3500
+shot compact-upright-again
+tap 295 157
+wait 2500
+shot minimal
+swipe 201 300 201 420 500
+wait 2000
+shot cards
+tap 120 770
+wait 3000
+tap 201 420
+wait 600
+tap 236 654
+wait 2000
+shot queue
+drag 150 259 150 345 900
+wait 2000
+shot queue-dragged

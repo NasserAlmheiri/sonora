@@ -61,6 +61,8 @@ pub(crate) const COVER_GAP: f32 = 0.75;
 const SEEK_KEEP: f32 = 300.;
 const SEEK_LEAST: f32 = 260.;
 const SEEK_FLOOR: f32 = 220.;
+/// The narrowest row the compact layout draws a volume slider in.
+const COMPACT_SLIDER: f32 = 900.;
 /// The room a side of the classic bar keeps for the track's title once the volume has folded,
 /// as a share of the cover metric.
 const TITLE_ROOM: f32 = 1.4;
@@ -807,8 +809,9 @@ impl PlayerBar {
     /// Whether the bar is the pocket row, which is how a phone or a tablet draws the two low
     /// layouts in a window too narrow for their one row: the cover, the title and artist, the
     /// slots' tools, play and next, in a row that opens the fullscreen player when tapped.
-    /// That player has the seek bar, the volume and the rest of the transport. The other
-    /// layouts stack into two rows there, as they do in a narrow window on a desktop.
+    /// That player has the volume and the rest of the transport. The minimal layout is the row
+    /// alone and the compact one keeps its seek bar under it. The other layouts stack there,
+    /// as they do in a narrow window on a desktop.
     pub(crate) fn pocket(window: &Window, cx: &App) -> bool {
         let layout = Self::layout(cx);
         HANDHELD
@@ -821,8 +824,13 @@ impl PlayerBar {
     fn foot_height(window: &Window, cx: &App) -> Pixels {
         match Self::pocket(window, cx) {
             true => {
-                ui::snapped(Self::row_height(PlayerBarLayout::Compact, cx), window)
-                    + Self::foot(window)
+                let row = Self::row_height(PlayerBarLayout::Compact, cx);
+                // The compact row keeps its seek bar, on a line of its own under the row.
+                let seek = match Self::layout(cx) {
+                    PlayerBarLayout::Compact => cx.theme().metrics.control_small,
+                    _ => Pixels::ZERO,
+                };
+                ui::snapped(row + seek, window) + Self::foot(window)
             }
             false => Self::strip_height(window, cx),
         }
@@ -854,7 +862,17 @@ impl PlayerBar {
         let theme = *cx.theme();
         let layout = Self::layout(cx);
         let height = match Self::stacked(window, layout) {
-            true => theme.metrics.player_bar + theme.metrics.pad * 3.,
+            // The centred layout stands its transport on a third row.
+            true => {
+                theme.metrics.player_bar
+                    + theme.metrics.pad * 3.
+                    + match layout {
+                        PlayerBarLayout::Centered => {
+                            theme.metrics.control_small + window.rem_size() * STACK_GAP
+                        }
+                        _ => Pixels::ZERO,
+                    }
+            }
             false => Self::row_height(layout, cx),
         };
         ui::snapped(height, window) + Self::foot(window)
@@ -936,6 +954,9 @@ impl PlayerBar {
             // The minimal row keeps to its low height, so its volume is a button with a slider
             // that rises.
             (false, PlayerBarLayout::Minimal) => Volume::Rising,
+            // The compact row holds everything in one line, so a row too short for its seek
+            // bar beside a volume slider folds the slider away.
+            (false, PlayerBarLayout::Compact) if row < px(COMPACT_SLIDER) => Volume::Rising,
             (false, _) => Volume::Slider(px(VOLUME_WIDTH)),
         }
     }
@@ -1124,6 +1145,31 @@ impl PlayerBar {
         } = parts;
         let now_playing = div().flex().flex_1().min_w_0().child(now_playing);
         match (Self::stacked(window, layout), layout) {
+            // Stacked, the centred layout keeps its transport in the middle, on a row of its
+            // own between the tools and the volume, under the seek bar.
+            (true, PlayerBarLayout::Centered) => base
+                .flex_col()
+                .justify_center()
+                .gap(rems(STACK_GAP))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .w_full()
+                        .child(now_playing)
+                        .child(corner),
+                )
+                .child(div().w_full().child(seek))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .w_full()
+                        .child(div().flex().flex_1().children(tools))
+                        .child(transport)
+                        .child(div().flex().flex_1().justify_end().child(sound)),
+                ),
             (true, _) => base
                 .flex_col()
                 .justify_center()
@@ -1155,7 +1201,7 @@ impl PlayerBar {
                 .child(transport)
                 // The compact row never floats, since the settings lay it out as classic while
                 // the bar may, so its seek bar is always the full one.
-                .child(div().flex_1().min_w_0().child(seek))
+                .child(div().flex_1().min_w(px(SEEK_FLOOR)).child(seek))
                 .children(tools)
                 .child(sound)
                 .child(corner),
@@ -1255,24 +1301,40 @@ impl Render for PlayerBar {
             .flex()
             .w_full()
             .flex_none();
-            let base = match floating {
-                true => {
+            // Along the foot the compact layout keeps its seek bar under the row, which is
+            // all the minimal one is. The island's pill has room for the row alone.
+            let seeks = layout == PlayerBarLayout::Compact && !floating;
+            let bar = match (floating, seeks) {
+                (true, _) => {
                     let pill = ui::snapped(Self::slim_height(cx), window);
-                    base.h(pill)
-                        .px(ui::snapped(Self::island_lead(pill, cx), window))
+                    let base = base
+                        .h(pill)
+                        .px(ui::snapped(Self::island_lead(pill, cx), window));
+                    Self::afloat(self.pocket_row(base, window, cx), window, cx)
                 }
-                false => base
-                    .h(Self::foot_height(window, cx))
-                    .px_5()
-                    .pb(Self::foot(window)),
+                (false, false) => {
+                    let base = base
+                        .h(Self::foot_height(window, cx))
+                        .px_5()
+                        .pb(Self::foot(window));
+                    self.pocket_row(base, window, cx)
+                }
+                (false, true) => {
+                    self.timeline
+                        .update(cx, |timeline, cx| timeline.spread(None, true, cx));
+                    let row = div().id("player-row").flex().w_full();
+                    base.h(Self::foot_height(window, cx))
+                        .flex_col()
+                        .justify_center()
+                        .px_5()
+                        .pb(Self::foot(window))
+                        .child(self.pocket_row(row, window, cx))
+                        .child(div().w_full().child(self.timeline.clone()))
+                }
             };
-            let row = self.pocket_row(base, window, cx);
-            return match floating {
-                true => Self::afloat(row, window, cx),
-                false => row,
-            }
-            .relative()
-            .when_some(context_menu, |this, menu| this.child(menu));
+            return bar
+                .relative()
+                .when_some(context_menu, |this, menu| this.child(menu));
         }
         let buttons = self.items(Slot::Player, window, cx);
 
