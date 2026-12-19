@@ -5,53 +5,17 @@ wait 3000
 # "Use Guest mode"
 tap 201 501
 wait 12000
-# The first card of "Song mixes" opens its playlist.
-tap 108 320
-wait 8000
-shot playlist
-# Play
-tap 225 268
-wait 12000
-shot playing
-wait 6000
-shot playing-later
-# Pause, then play again
-tap 292 713
-wait 1500
-shot paused
-tap 292 713
+# The sidebar's toggle
+tap 27 18
 wait 2500
-# Next
-tap 330 713
-wait 9000
-shot next
-# A double tap on the second row plays it
-double 150 416
-wait 9000
-shot row-played
-# Drag the seek bar
-swipe 70 754 190 754 700
-wait 4000
-shot seeked
-# A long press on a row opens its menu
-hold 150 520
-wait 1500
-shot row-menu
-tap 201 60
-wait 1500
-# Volume
-tap 327 754
-wait 1500
-shot volume
-tap 201 60
-wait 1000
-# The button before volume
-tap 285 754
+shot sidebar
+swipe 150 600 150 250 900
+wait 2000
+shot sidebar-scrolled
+tap 27 18
+wait 2000
+shot sidebar-closed
+# The account button
+tap 376 18
 wait 2500
-shot side-button
-tap 285 754
-wait 1500
-# Fullscreen player
-tap 370 754
-wait 4000
-shot fullscreen
+shot account
