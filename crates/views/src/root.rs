@@ -1762,9 +1762,6 @@ impl Render for Root {
                 this.rounded(radius).overflow_hidden()
             })
             .when(paged && !backed, |this| this.bg(theme.background))
-            // The sign-in page ends in no bar, so it stays above what the system keeps of the
-            // window's foot. Every other page ends in the player bar, which runs through it.
-            .when(show_sign_in, |this| this.pb(PlayerBar::foot(window)))
             .text_color(theme.foreground)
             .capture_any_mouse_down(|_, window, cx| {
                 if ui::MiddleScroll::cancel(cx) {
@@ -1862,7 +1859,18 @@ impl Render for Root {
             .children(arriving)
             // The sign-in screen fills the whole window, under the bar.
             .when(show_sign_in, |this| {
-                this.child(div().absolute().inset_0().child(self.login.clone()))
+                // The sign-in page ends in no bar, so it stays above what the system keeps of
+                // the window's foot. Every other page ends in the player bar, which runs
+                // through it.
+                this.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .right_0()
+                        .bottom(PlayerBar::foot(window))
+                        .child(self.login.clone()),
+                )
             })
             // The bar only changes when it is told to, so a frame drawn for the lyrics or the
             // progress bar replays it rather than building it again.
