@@ -1,25 +1,25 @@
-# The equalizer: hold a band, then drag it up; then the bass slider.
+# Smoke pass over a release: guest Home, search, settings, sidebar.
 tap 201 253
 wait 3000
 tap 201 501
 wait 10000
+shot home
+swipe 201 600 201 250 500
+wait 2000
+shot home-scrolled
+tap 26 18
+wait 2000
+tap 70 104
+wait 3000
+type daft punk
+key enter
+wait 8000
+shot search
 tap 376 18
 wait 2000
 tap 265 157
 wait 4000
-tap 150 78
-wait 1500
-type equal
+shot settings
+tap 220 121
 wait 3000
-tap 150 123
-wait 4000
-tap 340 235
-wait 1500
-tap 377 235
-wait 4000
-drag 207 468 207 400 800
-wait 2000
-shot band-dragged
-swipe 201 600 201 500 700
-wait 2000
-shot scrolled
+shot playback
