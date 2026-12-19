@@ -1,7 +1,37 @@
 # The window starts 62 points below the top of the screen, so a point here is that much less
 # than where it shows in a screenshot.
-shot launched
-wait 6000
-shot playing
-wait 6000
+# "Continue offline"
+tap 201 693
+wait 5000
+shot offline
+wait 5000
 shot playing-later
+# Pause
+tap 292 713
+wait 1500
+shot paused
+# Play again, then next
+tap 292 713
+wait 2000
+tap 330 713
+wait 4000
+shot next
+# Previous
+tap 252 713
+wait 4000
+shot previous
+# Drag the seek bar to about the middle
+swipe 70 754 150 754 700
+wait 3000
+shot seeked
+# Fullscreen player
+tap 370 754
+wait 4000
+shot fullscreen
+# Its three tabs: artwork, lyrics, queue
+tap 166 654
+wait 3000
+shot tab-artwork
+tap 236 654
+wait 3000
+shot tab-queue
