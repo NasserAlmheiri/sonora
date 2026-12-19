@@ -53,6 +53,9 @@ const COVER_TALL_REST: f32 = 0.56;
 const COVER_WIDE_REST: f32 = 0.4;
 const COVER_TALL_TIGHT_REST: f32 = 0.72;
 const COVER_MIN: f32 = 96.;
+/// How low a handheld's window is for its width, as a share of it, before the title stands
+/// beside the cover instead of under it: a phone on its side, but no tablet.
+const LYING: f32 = 0.6;
 const COVER_MAX: f32 = 520.;
 const COVER_MAX_REST: f32 = 560.;
 const COVER_LAYER_PAD: f32 = 2.;
@@ -186,6 +189,8 @@ pub struct FullscreenView {
     /// The height the controls take with nothing clamping them, measured a frame ago. The dock
     /// shrinks from it while it fades, so the column moves in step with the cover.
     dock_natural: Rc<Cell<Pixels>>,
+    /// Whether the last frame drew below `Room::Wide`, to tell when the window crosses it.
+    was_narrow: Option<bool>,
     /// The volume slider beside the mute button below `Room::Wide`, where the controls lie the
     /// way the player bar's do, and where the pointer hovers it.
     volume_bar: ScrubberState,
@@ -327,6 +332,7 @@ impl FullscreenView {
             cover_bounds: Rc::default(),
             landing: false,
             dock_natural: Rc::new(Cell::new(Pixels::ZERO)),
+            was_narrow: None,
             volume_bar: ScrubberState::new("fullscreen-volume"),
             sessions: cx.new(SessionsButton::new),
             over_volume: None,
@@ -1642,6 +1648,16 @@ impl Render for FullscreenView {
         let room = Room::of(viewport.width);
         let narrow = !room.fits(Room::Wide);
         let split = !narrow && self.panel.is_some();
+        // The two forms measure different controls, and sleeping ones are not drawn to be
+        // measured. A window that crosses over, as a phone does when it is turned, wakes them,
+        // so the cover settles where the form it arrived in puts it.
+        if self
+            .was_narrow
+            .replace(narrow)
+            .is_some_and(|was| was != narrow)
+        {
+            self.stir(cx);
+        }
         // A phone or a tablet held upright stands the title under the cover as a wide window
         // does, since the cover is what its narrow player is opened to look at. A narrow window
         // on a desktop leaves the title to the bar along the bottom.
@@ -1651,7 +1667,7 @@ impl Render for FullscreenView {
         let lying = crate::chrome::HANDHELD
             && !narrow
             && self.panel.is_none()
-            && viewport.height < viewport.width / 2.;
+            && viewport.height < viewport.width * LYING;
         self.watch(window, cx);
         // The zone along the bottom is gone from `Room::Wide` up and never says the pointer left.
         if !narrow {
