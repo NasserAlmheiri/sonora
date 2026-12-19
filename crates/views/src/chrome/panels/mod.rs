@@ -1772,7 +1772,9 @@ fn tile(
         .children(landing_spot(item, shape, Some((slot, variant, index)), cx))
         .when(arranged, |this| {
             let measured = measured.clone();
-            this.cursor_grab().on_drag(
+            // A finger lifts a tile from its first pixel, as a pointer does, rather than
+            // scrolling what is under it.
+            this.cursor_grab().touch_drags().on_drag(
                 DraggedItem {
                     item,
                     from: Some((slot, index)),
@@ -2598,7 +2600,7 @@ pub(crate) fn lifted(item: Item, cx: &App) -> bool {
 /// Makes `base`, a tile of `size` on the customize page, draggable as `item`.
 pub(crate) fn offered(item: Item, size: Size<Pixels>, base: Stateful<Div>) -> Stateful<Div> {
     let measured = Rc::new(Cell::new(Bounds::new(Point::default(), size)));
-    base.child(measure(measured.clone())).on_drag(
+    base.child(measure(measured.clone())).touch_drags().on_drag(
         DraggedItem { item, from: None },
         move |dragged, grab, window, cx| {
             let bounds = measured.get();

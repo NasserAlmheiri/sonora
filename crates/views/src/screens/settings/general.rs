@@ -7,6 +7,7 @@ use ui::{MenuItem, Picker, Switch};
 
 use super::Row;
 use super::{Group, LANGUAGES, SettingsView, Slot};
+use crate::chrome::HANDHELD;
 use crate::shared::popups::matches_query;
 
 const STARTUP: &str = "startup";
@@ -268,10 +269,6 @@ impl SettingsView {
         .into_any_element()
     }
 }
-
-/// Whether Sonora runs on a phone or a tablet, where the system starts and stops apps itself
-/// and there is no tray to sit in.
-const HANDHELD: bool = cfg!(any(target_os = "ios", target_os = "android"));
 
 /// The row about starting with the session, which a desktop has and a phone does not.
 fn login_slots() -> Vec<Slot> {

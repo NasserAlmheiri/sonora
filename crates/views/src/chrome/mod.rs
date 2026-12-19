@@ -57,6 +57,10 @@ use state::AppSettings;
 use state::{PageWidth, Sonora};
 use ui::{ActiveTheme as _, Label, MIN_CONTENT, Room, Rounding, VeilEdge, VeilRamp, veil};
 
+/// Whether Sonora runs on a phone or a tablet, which shows one window at a time, is held in a
+/// hand and is touched rather than pointed at.
+pub(crate) const HANDHELD: bool = cfg!(any(target_os = "ios", target_os = "android"));
+
 /// How far what passes under a floating control blurs at the foot it floats over.
 const FOOT_BLUR: Pixels = px(6.);
 /// How far towards its ground colour what passes under a floating control fades at the foot.

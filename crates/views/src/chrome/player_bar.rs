@@ -20,10 +20,10 @@ use ui::{
     Artwork, Button, Flight, Glass as _, Pinnable, Popup, Room, Scrollbar, ScrubberState, Sprung,
 };
 
-use crate::chrome::Chrome;
 use crate::chrome::panels;
 use crate::chrome::sessions_button::SessionsButton;
 use crate::chrome::timeline::{Released, Timeline};
+use crate::chrome::{Chrome, HANDHELD};
 use crate::chrome::{jam, members};
 use crate::shared::ahead::LinkAhead as _;
 use crate::shared::menus::ItemMenu;
@@ -31,7 +31,7 @@ use crate::shared::now_playing::track_details;
 use crate::shared::pins::Pinned as _;
 use crate::shared::seek::moved;
 use crate::shared::shell_swap::{COVER_FLIGHT, Phase, ShellSwap};
-use crate::shared::transport::Transport;
+use crate::shared::transport::{self, Transport};
 use crate::shared::volume::{RisingVolume, VolumeHost, rising_volume, volume_slider};
 
 const SEEK_MAX: f32 = 560.;
@@ -423,6 +423,71 @@ impl PlayerBar {
         track_details(shown.as_ref(), &self.playback, false, Self::menu_at, cx)
     }
 
+    /// The title over the artists as plain lines, for the pocket row, where a tap anywhere on
+    /// them opens the player rather than following a link.
+    fn lines(&self, cx: &App) -> Div {
+        let theme = cx.theme();
+        let track = self.playback.read(cx).shown_track(cx);
+        let title = match &track {
+            Some(track) => SharedString::from(track.name.clone()),
+            None => t!("player-nothing-playing"),
+        };
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .child(div().truncate().child(title))
+            .when_some(track, |this, track| {
+                this.child(
+                    div()
+                        .truncate()
+                        .text_size(theme.text(ui::Text::Small))
+                        .text_color(theme.muted_foreground)
+                        .child(SharedString::from(track.artists)),
+                )
+            })
+    }
+
+    /// The pocket row. While the bars are arranged the title, play and next step aside, so
+    /// both slots have room for their tiles.
+    fn pocket_row(
+        &self,
+        base: Stateful<Div>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let arranging = panels::tiled(cx);
+        let waiting = transport::waiting(cx);
+        let playing = self
+            .now_playing(false, window, cx)
+            .when(!arranging, |this| {
+                this.child(self.lines(cx)).on_click(|_, window, cx| {
+                    window.dispatch_action(Box::new(ToggleFullscreen), cx)
+                })
+            });
+        base.items_center()
+            .gap_2()
+            .child(playing)
+            .child(self.items(Slot::Player, window, cx))
+            .child(self.items(Slot::PlayerEnd, window, cx))
+            .when(!arranging, |this| {
+                this.child(transport::toggle(
+                    &self.playback,
+                    false,
+                    false,
+                    waiting.as_ref(),
+                    cx,
+                ))
+                .child(transport::next(
+                    &self.playback,
+                    false,
+                    waiting.as_ref(),
+                    cx,
+                ))
+            })
+    }
+
     fn menu_at(&mut self, position: Point<Pixels>, _: &mut Window, cx: &mut Context<Self>) {
         self.open_playing_menu(position, cx);
     }
@@ -450,8 +515,11 @@ impl PlayerBar {
             .id("now-playing-artwork")
             .relative()
             .when_some(track.and_then(|track| track.pin()), Pinnable::pin)
+            // The pocket row opens the player wherever it is tapped, the cover included.
             .when_some(
-                track.and_then(|track| track.album_id.clone()),
+                track
+                    .and_then(|track| track.album_id.clone())
+                    .filter(|_| !Self::pocket(window, cx)),
                 |this, album| this.link_ahead(Destination::Album(album.text().into())),
             )
             .when_some(album, |this, album| this.aria_label(album))
@@ -712,6 +780,26 @@ impl PlayerBar {
                 ui::snapped(Self::slim_height(cx) + Self::clear(cx) * 2., window)
                     + Self::foot(window)
             }
+            false => Self::foot_height(window, cx),
+        }
+    }
+
+    /// Whether the bar is the pocket row a phone or a tablet shows under a page at this width:
+    /// the cover, the title and artist, the slots' tools, play and next in one row that opens
+    /// the fullscreen player when tapped. That player has the seek bar, the volume and the
+    /// rest of the transport, a tap away, and a wider window has room for the whole bar.
+    pub(crate) fn pocket(window: &Window, cx: &App) -> bool {
+        HANDHELD && Self::stacked(window, Self::layout(cx))
+    }
+
+    /// How tall the workspace's own bar stands along the window's foot: the pocket row where
+    /// it draws one, and the layout's height otherwise.
+    fn foot_height(window: &Window, cx: &App) -> Pixels {
+        match Self::pocket(window, cx) {
+            true => {
+                ui::snapped(Self::row_height(PlayerBarLayout::Compact, cx), window)
+                    + Self::foot(window)
+            }
             false => Self::strip_height(window, cx),
         }
     }
@@ -732,7 +820,7 @@ impl PlayerBar {
                 let foot = Self::foot(window);
                 (Self::height(window, cx) - foot + pill) / 2. + foot
             }
-            false => Self::strip_height(window, cx),
+            false => Self::foot_height(window, cx),
         }
     }
 
@@ -1101,6 +1189,7 @@ impl Render for PlayerBar {
         let layout = self.settings.read(cx).player_bar_layout();
         let stacked = Self::stacked(window, layout);
         let floating = Self::floating(window, cx);
+        let pocket = Self::pocket(window, cx);
         // A pill that is gone leaves no pointer resting on it.
         if !floating {
             self.held = false;
@@ -1121,6 +1210,36 @@ impl Render for PlayerBar {
         // with a slider that rises, as the minimal row's is.
         let island_volume = floating.then_some(Volume::Rising);
         panels::animate(window, cx);
+        let context_menu = self.context_menu.clone().map(|(track, position)| {
+            Popup::new(position, self.track_menu.for_track(&track, cx)).on_close(cx.listener(
+                |this, _, _, cx| {
+                    this.context_menu = None;
+                    cx.notify();
+                },
+            ))
+        });
+        if pocket {
+            let foot = Self::foot(window);
+            let base = Self::surface(
+                div()
+                    .id("player-bar")
+                    .role(Role::Toolbar)
+                    .aria_label(t!("settings-page-player-bar")),
+                window,
+                cx,
+            )
+            .occlude()
+            .flex()
+            .w_full()
+            .h(Self::foot_height(window, cx))
+            .flex_none()
+            .px_5()
+            .pb(foot);
+            return self
+                .pocket_row(base, window, cx)
+                .relative()
+                .when_some(context_menu, |this, menu| this.child(menu));
+        }
         let buttons = self.items(Slot::Player, window, cx);
 
         // Only the slim seek line opens. A bar that draws the full seek bar starts it shut the
@@ -1177,15 +1296,6 @@ impl Render for PlayerBar {
             }
             false => (Self::frame(base, window, cx), Self::strip_row(window)),
         };
-
-        let context_menu = self.context_menu.clone().map(|(track, position)| {
-            Popup::new(position, self.track_menu.for_track(&track, cx)).on_close(cx.listener(
-                |this, _, _, cx| {
-                    this.context_menu = None;
-                    cx.notify();
-                },
-            ))
-        });
 
         let content = match (stacked, layout) {
             (false, PlayerBarLayout::Centered) => base

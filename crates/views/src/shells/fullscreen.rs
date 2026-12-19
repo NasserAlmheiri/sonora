@@ -113,11 +113,10 @@ const DOCK_BLUR_LEAST: Pixels = px(0.05);
 /// How long the controls stay up once the pointer stops. A mouse keeps moving while it is in
 /// use and a finger does not: it lands, lifts and is gone. So a phone or a tablet keeps the
 /// controls up long enough to read them and reach for the next one.
-const REST: Duration =
-    Duration::from_millis(match cfg!(any(target_os = "ios", target_os = "android")) {
-        true => 4000,
-        false => 1000,
-    });
+const REST: Duration = Duration::from_millis(match crate::chrome::HANDHELD {
+    true => 4000,
+    false => 1000,
+});
 const WAKE_DEBOUNCE: Duration = Duration::from_millis(400);
 /// How far the pointer has to travel, in pixels, before it wakes the controls, so the drift a
 /// resting hand gives a trackpad or a sensitive mouse leaves them asleep.
