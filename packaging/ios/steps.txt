@@ -4,21 +4,29 @@ tap 201 253
 wait 3000
 tap 201 501
 wait 12000
-tap 27 18
+tap 376 18
 wait 2000
-tap 70 96
-wait 6000
-type daft punk
-wait 6000
-shot typed
-# The page's own Search button
-tap 330 78
-wait 9000
-shot results
-swipe 201 600 201 250 900
+tap 265 157
+wait 4000
+shot general
+tap 148 121
 wait 3000
-shot results-scrolled
-# The first result
-tap 150 250
-wait 7000
-shot result-opened
+shot tab-2
+swipe 201 620 201 220 900
+wait 2000
+shot tab-2-scrolled
+tap 184 121
+wait 3000
+shot tab-3
+tap 219 121
+wait 3000
+shot tab-4
+swipe 201 620 201 220 900
+wait 2000
+shot tab-4-scrolled
+tap 255 121
+wait 3000
+shot tab-5
+tap 290 121
+wait 3000
+shot tab-6
